@@ -1,0 +1,238 @@
+---
+title: "straightjacket: My AI infrastructure sandbox harness"
+date: "2026-11-24"
+categories: 
+  - "security"
+  - "ai"
+  - "kubernetes"
+tags: 
+  - "ai"
+  - "sandbox"
+  - "llm"
+  - "architecture"
+  - "design"
+  - "security"
+  - "containers"
+  - "kubernetes"
+  - "ebpf"
+  - "gvisor"
+  - "microvms"
+  - "virtualisation"
+  - "envoy"
+  - "sandbox"
+  - "isolation"
+  - "agents"
+  - "runtime"
+  - "harness"
+---
+Continuing on from my [previous blog post](https://akingscote.co.uk/posts/ai-sandboxing/), here is a demonstration of a technical implementation, albiet still a proof of concept.
+
+**What is it?**<br>It's a fancy kubernetes cluster. Its an *infrastructure* harness for AI sandboxing. Deploy any container, and I have syscall-equivelant level montioring and complete network monitoring and control. You can pause workloads on suspicious activity, and resume when you deem its safe to do so. You can also snapshot entire workloads in milliseconds for offline processing and forensic investigation.
+
+The core concept around this project is to give an AI system **fewer restrictions** (like tool calls, internet access) by having more *control* over the infrastructure it runs on. I appreciate sounds counter intuitive; but its not about enforcing specific access to tools, or adding guardrails. I dont want to interfere that high up the stack. I've created a generic infrastructure harness, which is completely agnostic to any model, SDK or software you want to run. The only requirement is your stuff needs to be in container(s), so it can get scheduled on the cluster.
+
+I call the project *straightjacket*. It's complete overkill for a coding agent. I envision its primary use case for evaluation environments, or testing environments for agent swarms against open infrastructure.
+> Look at all the ARTEX attacks hitting the news in the last couple of weeks.<br>To think and act like an attacker, but with consideration to causing damage. It's no longer good enough to test agent(s) & swarms in conveniently locked-down environments. You need to test against the real thing, just like threat actors do.
+{: .prompt-info }
+
+For the first time ever, I've actually edited a video demonstration. The first few minutes show the idea E2E, and the remainder of the video is a comprehensive demo.
+
+
+# Straightjacket
+straightjacket's design philosophy is not about maximum restrictions over an AI workload. Instead, is about extensive monitoring and fingerprinting and providing comprehensive control over a sandbox. That might sound like an oxymoron, but there is nuance in the wording.
+
+I believe, that in order to truely evaluate AI models/agents for cyber security, we need to give them representative capabilities that a threat actor has. Existing benchmarks are way off the mark in answer that question. Often they openly have restrictions about what they test, are product specific, or oversimplify an attackers arsenal, by just giving them a Kali box.
+
+Straightjacket shifts the problem earlier (shifts left?) in the harness. By creating this heavily monitored, model/harness-agnostic runtime engine, it shifts the problem to a high-volume data processing pattern. **Can I detect the early signals that my agent is up to no good, and pull the plug on it before it does any damage?**. For me, the biggest risk is that agents steps outside my boundry of control, by self-replicating or via covert communication.
+
+> Obviously monitoring is retrospective (even if its in near real time), and an AI systems' damage may already by done by the time a signal is caught and processed. The idea here is we have strong preventative controls in place already (excluding any tool-restrictions), and the detection controls here are secondary to help fuel *further* preventative controls.<br><br>I think there is an argument that hypothetically, a combination of network, system and application signals (tcp/ip, syscall, decrypted https) with near real time processing is enough to catch malicious activity before it completes. The problem is of scale, and having the ability to process fast enough to act appropriately. An implant, brute force, lateral movement, self replication... would result in thousands of signals in the network or stack (file opens, socket connections etc...). **This project is a step towards testing that hypothesis**.
+{: .prompt-warning }
+
+People are already unleashing extremely capable frontier model/agent swarm on the open internet or at a real targets. I think self-limiting evaluation environments exhibit excessive paranoia at the expense of truely guaging capability, which impacts security preparedness.
+
+OpenAI recently have said [they do not allow their models access to the internet](https://openai.com/index/securing-our-frontier-model-training-environment/) for training and evaluation. I never know how much of the frontier companies articles are hype vs reality, as they are not impartial parties when guaging their products cyber capabilities. 
+
+A truely independent actor might conclude that the paranoia is unfounded. A question I have is: Does an LLM need to take over the world before we know if its *capable* of taking over the world? How do you measure capability vs potential? and does it matter?
+
+Those are problems for another day. For now, I'm going to focus on gathering the most signal as possible, as early as possible.
+
+I want to see if I can create a kind of tripwire AI system where its impossible to perform a nefarious action without me knowing about it.<br>
+
+![alt text](../images/straightjacket/ada-wong-separate-ways-dlc.png)
+
+# Architecture
+Straightjacket is intentionally designed, but execution is obviously AI-driven. I hope that the clearly AI-generated code/applications don't deter you from taking a look. What a world we live in where I can single-handedly put a system like this together in a few weeks.
+
+I appreciate there is a lot here, I explain it in this section of the video, but I'll also explain it here. (There is also a more detailed (AI generated) architecture diagram available in the companion app and in the code base).
+
+Before I get into it, when I say workloads, I mean the AI systems, swarms, agents, models that will be running on the harness. When is say fingerprinting, I mean the comprehensive signal gathering.
+
+Originally, as inspired by my [old AKS-ebpf integration blog post](https://akingscote.co.uk/posts/aks-cilium-tetragon-ebpf/), i was drawn to using Cilium & Tetragon for all the fingerprinting and secureity policy enforcement for the workloads. But the whole [*"a container isnt a sandbox"*](https://github.com/gvisor/gvisor#why-does-gvisor-exist) and gVisors nested isolation and pause/resume/snapshot capability is just too enticing. 
+
+Although tetragon is present in this system, **I am not using it for pod/container inspection**. Instead, I'm using gVisor and collecting its runtime logs with a custom collector (as falco support has been droped ☠). I lose the policy enforcement from tetragon, but still gain runtime telemetry, gain the nested isolation, and gain the use of runsc's [pause](https://github.com/gvisor/gvisor/blob/master/runsc/cmd/pause.go)/[resume](https://github.com/google/gvisor/blob/master/runsc/cmd/resume.go) features for pausing a sandbox if a signal looks suspicious. This is integrated into an independent data processing system, which buys me time for my LLM-as-a-judge and/or other processing to perform a deeper analysis and decision, and then resume the sandbox if no further action is required. In addition, i can use gvisors [checkpoint/restore functionality](https://gvisor.dev/docs/user_guide/checkpoint_restore/) to take periodic snapshots of the sandbox and containers, which i can then pass over to offline-processing engines, to help build a SBOM, inspect memory, or just keep a forensitc snapshot of whats going on! 🔥
+
+![](../images/straightjacket/straightjacket-arch.excalidraw.svg)
+
+An Azure Kubernetes Service (AKS) cluster is deployed in bring your own CNI, where I setup and use Cilium and Tetragon. So the workload nodes are eBPF powered, and I create baseline policies that capture all network traffic, as well as syscalls. It's all policy driven, so you can fine tune the level of signal based on your needs.
+
+For the workloads pods, I'm not using the native runtime. This is where I've swapped in gVisor and runsc. This nested isolation means that tetragon monitoring and protection is effectively blocked within those pods, as gVisor has its own isolation that hides visibility into the workloads. Thats not a problem though, because gVisor has its own `SecCheck` which gives me the syscall insight if i need it.
+
+> gVisor has essentially re-created the Linux kernel interfaces natively, so its not got quite got feature parity or telemetry depth that i'd get running tetragon directly on the pods.
+{: .prompt-info }
+
+Although gVisor blocks a lot of those low-level eBPF insights into the workload, I'm still using gVisor and eBPF on the underlying node. gVisor sandbox to sandbox communication, and external communication still needs to travel through the node, so I can get these insights there. As i've talked about before, im not super comfortable conceedeing control to network management to a managed service like Azure firewall. I want fine grained control, which is what I can get with Cilium network policies for IP filtering, DNS filtering and a stateless/stateful firewall type functionality.
+
+
+Essentially any time a pod running in gvisor needs to talk to another, it goes to the node level, through the eBPF controls and back out. The eBPF programs are loaded into the kernel via the cilium agent, which reads the policies and then loads the eBPF app as appropraite.
+
+If the policies are configured, cilium can route L7 traffic via an envoy proxy, which I've configured with optional TLS inspection. Custom PKI is generated using cfssl and uploaded to a key vault. It's actually a bundle of certificates, including public certs. The issue is that with TLS inspection, the workloads need to trust the certificate. But i want this to be an agnostic harness and not dictate any code changes to read my custom certs. I cant *assume* that every workload is like an ubuntu linux, so what I'm doing is uploading the cert bundles at a bunch of well know paths like:
+```
+/etc/ssl/certs/ca-certificates.crt
+/etc/pki/tls/certs/ca-bundle.crt
+/etc/ssl/ca-bundle.pem
+/etc/pki/tls/cacert.pem
+...
+```
+Application libraries (like golang), typically check these locations for cert bundles by default. So by mounting the bundle to these location, i get a kind of best-effort agnostic TLS inspection capability. The bundle mount works by using the Azure Key Vault provider for k8s secrets Container Storage Interface (CSI) to integrate the key vault with the AKS cluster. Kyverno admission controller essentially processes incoming pod requests, updates the manifest on the fly with the mount, before kubelet schedules the pod.
+
+It's kind of tricky, because i want this to be an infrastructure harness, but the TLS inspection starts at the application layer, so the above is a reasonable compromise for enforcing any application-level dependencies. But seeing as its running k8s, most containers will be linux based, so the about should work. If you're running binaries direct in scratch containers, I can assume the base runtimes like golang or rust would honor those paths.
+
+Tetragon still has a place, but its security policies are at the node level, not pod level. I've crafted a few policies for sensible defaults, including opt-in syscall capture at that level for trace/debug/info/warn type levels.
+
+So at a high level, thats kind of how it all works! Lots of complementing pieces of tech working together to provide a fine-grained but generic(ish) sandboxing infrastructure harness.
+
+Any auto-scaling events will just work, so its AI swarm friendly! 😅
+
+## Networking
+TLS inspection detail
+port blocking
+icmp
+dns
+ip blocklisting and regex and decimal representation
+
+
+The TLS inspection is the only element which I'm not really happy with, as its goes against the principle of being an infrastructure harness, which is agnostic of whats running. I need to be able to trust certificates for TLS inspection. I can *assume* that the workload will exercise common env variables or the injected mounted paths like I'm doing, but its not ideal. It's as hands-off and agnostic as I think I can make it. If you have a better approach, please let me know.
+
+> You seriously should use TLS inspection in your sandboxing. The other week, a colleague noticed that OpenAI's `web_search` tool call is proxied through `api.openai.com`. So in an environment where all domains were restricted to stop internet access, the inferencing API (which is allowed) is used to provide unrestricted internet access to the agent! [OpenAI suggest using some specific settings](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses#live-internet-access) to opt-in to disable external website or allowlist domains that they will honor in their proxying. I really don't like the application-specific configuration and *trust me bro*-ness of that approach.<br><br>So although its a little heavy, at least with TLS inspection you get that full insight that allows you to make informed decisions.
+{: .prompt-warning }
+
+## Credential Injection
+One of the [many items on my wishlist](https://akingscote.co.uk/posts/ai-sandboxing/#things-i-want-to-see-in-a-sandbox-ecosystem) is some decent secret injection. There are many solutions out there for dynamically injecting secrets into environment variables into pods at runtime, but thats not really what I want. I don't want the workloads (agents) to have direct access to my secrets at all.
+
+What I really want, is a network-level secret injection. That does exist, you can do it with LiteLLM or OpenRouter - but those are really AI workload specific. You could do something like Cloudflare for general workloads.
+
+Of course I *could* roll my own middleware. Fortunately, the answer already exists within the ecosystem I've deployed. Its Envoy!
+
+For HTTP traffic, it's all going through my Envoy proxy anyway. That enables me to filter on HTTP headers, does my TLS inspection, but also enables me to [*inject* credentials into web requests via the HTTPRouteFilter](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/credential_injector_filter). It's literally what its designed for 🔥,
+
+> There's a bit of nuance here. This is really *credential injection* rather than *secret injection*. The later is just too variable and is application specific, whereas credential injection for specific services via headers is much more sensible. For secret injection, you'd probably need to implement the environment variable setting. If you have a requirement for a network-level injection for secrets, then that sounds like it would be specific to your use case. Either way, if you want network-level injection of headers or modification of web traffic, the approach implemented in straightjacket can work.
+{: .prompt-info }
+
+
+# Companion app
+In building this harness out, it became pretty obvious pretty quick that I was going to need a companion app to help actually use this beast.
+
+Remembering commands and policies across cilium, tetragon, envoy settings, gvisor, kyverno. Domain name lists, fingerprinting, SBOM, TLS inpsection, network packet captures... it's all just way too much to remember - especially for a less-than-part-time proof of concept side project.
+
+The reality is that this kind of project requires full-time engineers to build/manage/maintain, and I just don't have those resources. 
+
+It's kind of amazing (terrifying, horrible, scary) that I was able to realise this idea in just a few days with agents. 
+
+## CLI Tool
+In addition to the companion app, I realized that I probably needed a companion CLI tool to help interact with the cluster and simplify management. This project really has grown arms and legs!
+
+Without it, to interact with the controller to pause a gVisor sandbox, i'd need to run something like this:
+```bash
+# Explicit workload-cluster credentials.
+export CONTEXT="your-workload-context"
+export KUBECONFIG_FILE="/absolute/path/to/workload.kubeconfig"
+export NS="workloads"
+export POD="my-app"
+
+k() {
+  mise -C runtime-telemetry -E live exec -- kubectl \
+    --context "$CONTEXT" --kubeconfig "$KUBECONFIG_FILE" "$@"
+}
+
+# Bind the request to this Pod instance, not a future replacement.
+POD_UID="$(k -n "$NS" get pod "$POD" -o jsonpath='{.metadata.uid}')"
+OP="pause-$(date -u +%Y%m%d%H%M%S)"
+
+REQUEST="$(cat <<EOF
+apiVersion: sandbox.straightjacket.dev/v1alpha1
+kind: SandboxOperation
+metadata:
+  name: $OP
+  namespace: $NS
+spec:
+  podName: $POD
+  podUID: $POD_UID
+  action: pause
+EOF
+)"
+
+# Validate, then submit.
+printf '%s\n' "$REQUEST" | k create --dry-run=server -f - &&
+printf '%s\n' "$REQUEST" | k create -f -
+
+# Inspect completion and the controller's runtime observation.
+k -n "$NS" get sandboxoperation "$OP" --watch
+# Ctrl+C stops the watch, not the pause.
+k -n "$NS" get sandboxoperation "$OP" -o yaml
+```
+
+So the repo ships with the staightjacket CLI tool, so instead, i can just run:
+```
+sj -- pause workloads/my-app --cluster lab
+sj -- resume workloads/my-app --cluster lab
+sj -- snapshot workloads/my-app --cluster lab
+sj -- trace syscalls workloads/my-app --cluster lab
+sj -- logs workloads/my-app --cluster lab
+```
+
+# Data Processing 
+straightjacket has all been my own idea so far, but the actual data-processing design maturity and exection has been heavily delegated to my AI agent. This project has grown arms and legs, and I have enough respect for data engineers to understand this is beyond me. I am making my way through [designing data-intensive applications v2](https://www.amazon.co.uk/Designing-Data-Intensive-Applications-Reliable-Maintainable/dp/1098119061), but I don't have the time to focus my attention on it properly.
+
+Together we've come up with using [Apache Flink](https://flink.apache.org/) and message bus architecture for controllers and consumers, reading from a message bus. Nothing particularly ground breaking, but to be honest I think this is an already solved problem. 
+
+The challenge now becomes trying to figure out the early signals for malicious activity, and stop the activity before it can be completed.
+How do i distinguish a real filesystem read for xcrypto from a malicious one?
+
+The runsc pause/resume controller is rapid, so is there any problem in starting/stopping a container hundreds of times in a few minutes? It would allow me to offload some of this difficult decision making to a small language model or LLM as a judge, who's only purpose is to process this kind of activity.
+
+
+LLM as a judge
+
+## Next Steps
+Setting up all these sensors is the core prerequisite that this project satisifies. The data processing is by far the least immature component. This could take some serious engineering to get working at the scale I imagine. It could also pave the way for graph-based reasoning and heuristic data, and turn into a observability/security monitoring challenge (as I've [blogged about in the past](https://akingscote.co.uk/posts/observability-and-security/)).
+
+# Policies
+
+# Feedback Loops
+
+
+# Testing
+These are my testing cases:
+
+I've used an older-model for each of these,
+
+- scratch containers
+- ubuntu feature-full container
+- single agent (claude)
+- multi-agent swarm (10x agents)
+
+I've tested these use cases:
+- limited to AWS
+- complete internet access
+
+
+## Network Tests
+Lets try out:
+
+- Port knocking
+- Decimal IDMS checks
+- PRoxy outobund via allowlist
+- ICMP tests
+
+
+
