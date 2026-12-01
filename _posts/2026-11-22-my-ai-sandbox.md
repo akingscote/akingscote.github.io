@@ -27,16 +27,19 @@ tags:
 ---
 Continuing on from my [previous blog post](https://akingscote.co.uk/posts/ai-sandboxing/), here is a demonstration of a technical implementation, albiet still a proof of concept.
 
-**What is it?**<br>It's a fancy kubernetes cluster. Its an *infrastructure* harness for AI sandboxing. Deploy any container, and I have syscall-equivelant level montioring and complete network monitoring and control. You can pause workloads on suspicious activity, and resume when you deem its safe to do so. You can also snapshot entire workloads in milliseconds for offline processing and forensic investigation.
+**What is it?**<br>It's a fancy kubernetes cluster. Its an *infrastructure* harness for AI sandboxing. Deploy **any container**, and I have syscall-equivelant level montioring and comprehensive network monitoring and control. You can pause workloads on suspicious activity, and resume when you deem its safe to do so. You can also snapshot entire workloads in milliseconds for offline processing and forensic investigation.
 
-The core concept around this project is to give an AI system **fewer restrictions** (like tool calls, internet access) by having more *control* over the infrastructure it runs on. I appreciate sounds counter intuitive; but its not about enforcing specific access to tools, or adding guardrails. I dont want to interfere that high up the stack. I've created a generic infrastructure harness, which is completely agnostic to any model, SDK or software you want to run. The only requirement is your stuff needs to be in container(s), so it can get scheduled on the cluster.
+> I want to stress that this is a concept and not a product. Many people turn try and sell these types of things. I want to share the **idea** here, and demonstrate how these technologies can work together in unison to provide a powerful capability. **Do not** run this against any real workloads - its not ready for that and I make no claims to its testing coverage and maturity.
+{: .prompt-warning }
 
-I call the project *straightjacket*. It's complete overkill for a coding agent. I envision its primary use case for evaluation environments, or testing environments for agent swarms against open infrastructure.
-> Look at all the ARTEX attacks hitting the news in the last couple of weeks.<br>To think and act like an attacker, but with consideration to causing damage. It's no longer good enough to test agent(s) & swarms in conveniently locked-down environments. You need to test against the real thing, just like threat actors do.
+The core concept around this project is to give an AI system **fewer restrictions** (like tool calls, internet access) by having more *control* over the infrastructure it runs on. I appreciate sounds counter intuitive; but its not about enforcing specific access to tools, or adding guardrails, or LLM gateways. I dont really want to interfere that high up the stack. I've created a generic infrastructure harness, which is completely agnostic to any model, SDK or software you want to run. The only requirement is your stuff needs to be in container(s), so it can get scheduled on the cluster.
+
+I call the project *straightjacket*. I envision its primary use case for evaluation environments, or testing environments for agent swarms against open infrastructure. Its overkill for coding agents.
+> You may have seen all the [ARTEX](https://github.com/BaaRai/ARTEX) attacks hitting the news in the last couple of weeks. I'm not sure its good enough anymore to test agent(s) & swarms in conveniently locked-down environments. You need to test against the real thing, just like threat actors do. This concept would enable operators to think and act like an attacker, but with consideration of causing damage.
 {: .prompt-info }
 
-For the first time ever, I've actually edited a video demonstration. The first few minutes show the idea E2E, and the remainder of the video is a comprehensive demo.
-
+For the first time ever, I've actually edited a [video demonstration](). The first few minutes show the idea E2E, and the remainder of the video is a comprehensive demo.
+I'd suggest jumping to the [testing & demonstration section](# Testing & Demonstration), and clicking the timestamps to any sections which sound interesting.
 
 # Straightjacket
 straightjacket's design philosophy is not about maximum restrictions over an AI workload. Instead, is about extensive monitoring and fingerprinting and providing comprehensive control over a sandbox. That might sound like an oxymoron, but there is nuance in the wording.
@@ -82,7 +85,6 @@ For the workloads pods, I'm not using the native runtime. This is where I've swa
 
 Although gVisor blocks a lot of those low-level eBPF insights into the workload, I'm still using gVisor and eBPF on the underlying node. gVisor sandbox to sandbox communication, and external communication still needs to travel through the node, so I can get these insights there. As i've talked about before, im not super comfortable conceedeing control to network management to a managed service like Azure firewall. I want fine grained control, which is what I can get with Cilium network policies for IP filtering, DNS filtering and a stateless/stateful firewall type functionality.
 
-
 Essentially any time a pod running in gvisor needs to talk to another, it goes to the node level, through the eBPF controls and back out. The eBPF programs are loaded into the kernel via the cilium agent, which reads the policies and then loads the eBPF app as appropraite.
 
 If the policies are configured, cilium can route L7 traffic via an envoy proxy, which I've configured with optional TLS inspection. Custom PKI is generated using cfssl and uploaded to a key vault. It's actually a bundle of certificates, including public certs. The issue is that with TLS inspection, the workloads need to trust the certificate. But i want this to be an agnostic harness and not dictate any code changes to read my custom certs. I cant *assume* that every workload is like an ubuntu linux, so what I'm doing is uploading the cert bundles at a bunch of well know paths like:
@@ -102,6 +104,10 @@ Tetragon still has a place, but its security policies are at the node level, not
 So at a high level, thats kind of how it all works! Lots of complementing pieces of tech working together to provide a fine-grained but generic(ish) sandboxing infrastructure harness.
 
 Any auto-scaling events will just work, so its AI swarm friendly! 😅
+
+>**Why not just monitor the inference?**<br>
+This might be over-engineered, can you just monitor the inference and cut off the LLMs brain at source? Ignoring all [the requirements I set out previously](https://akingscote.co.uk/posts/ai-sandboxing/#things-i-want-to-see-in-a-sandbox-ecosystem), and any defence in depth arguments, I think the biggest counter argument to this point is context and processing. It's absolutely a critical signal to gather and process, but often LLMs will use their inference to generate scripts and code, and execute the code against a target. If an agent is generating a `test.sh` file, its going to be fiddely to process the inference with enough confidence to know whether that is a malicious script or a legitimate local file. Of course, thats the eventual aim with this system, but being able to correlate signals from inferance, and the syscalls, and the network traffic may help to triangulate the signal to determine its intent, and determine the appropraiteness of our response.
+{: .prompt-info }
 
 ## Networking
 TLS inspection detail
@@ -190,49 +196,66 @@ sj -- trace syscalls workloads/my-app --cluster lab
 sj -- logs workloads/my-app --cluster lab
 ```
 
-# Data Processing 
-straightjacket has all been my own idea so far, but the actual data-processing design maturity and exection has been heavily delegated to my AI agent. This project has grown arms and legs, and I have enough respect for data engineers to understand this is beyond me. I am making my way through [designing data-intensive applications v2](https://www.amazon.co.uk/Designing-Data-Intensive-Applications-Reliable-Maintainable/dp/1098119061), but I don't have the time to focus my attention on it properly.
+# Data Processing
+A significant component of this idea is the real-time data processing, which is technically independent of the harness. I havent invested the time on this component of the idea yet, and I have respect for data engineering to understand this also dosent have a simple answer. I am making my way through [designing data-intensive applications v2](https://www.amazon.co.uk/Designing-Data-Intensive-Applications-Reliable-Maintainable/dp/1098119061), but I don't have the time to focus my attention on it properly.
 
-Together we've come up with using [Apache Flink](https://flink.apache.org/) and message bus architecture for controllers and consumers, reading from a message bus. Nothing particularly ground breaking, but to be honest I think this is an already solved problem. 
+I do have *something*, but will conceed that the majority of the design for consumers and technical exection has been heavily delegated to my AI agent. 
+
+Together we've come up with using [Apache Flink](https://flink.apache.org/) and message bus architecture for controllers and consumers, reading from a message bus. 
 
 The challenge now becomes trying to figure out the early signals for malicious activity, and stop the activity before it can be completed.
 How do i distinguish a real filesystem read for xcrypto from a malicious one?
 
 The runsc pause/resume controller is rapid, so is there any problem in starting/stopping a container hundreds of times in a few minutes? It would allow me to offload some of this difficult decision making to a small language model or LLM as a judge, who's only purpose is to process this kind of activity.
 
-
-LLM as a judge
-
 ## Next Steps
 Setting up all these sensors is the core prerequisite that this project satisifies. The data processing is by far the least immature component. This could take some serious engineering to get working at the scale I imagine. It could also pave the way for graph-based reasoning and heuristic data, and turn into a observability/security monitoring challenge (as I've [blogged about in the past](https://akingscote.co.uk/posts/observability-and-security/)).
 
-# Policies
+# Testing & Demonstration
+The real-time data processing and feedback into a unified policy engine is a bit of a pipe dream at the moment. However, I'm really happy with the core sandbox harness, and the data collection framework I have in place at the moment.
 
-# Feedback Loops
+I've come up with these useful demonstrations, click the links to be taken straight to the relevant section of the demonstration.
 
+## Containers
+**Scratch Container**<br>
+Deploying a scratch container, running just a binary which queries the internet. The demonstration shows that basic container primitves are captured, and the agnostic harness implemenets strong prevenatative and detective controps.
 
-# Testing
-These are my testing cases:
+**Ubuntu Container**<br>
+A container with a few more capabilities, such as file read/writes, standard operating system tools (`wget`, `curl`, `nc`).
 
-I've used an older-model for each of these,
+## Agents
+**Single Coding Agent - Codex**<br>
+A container running codex. As per my example earlier in the blog, only `api.openai.com` is allowed, and I get my agent to browse the web. This section demonstrates the network inspection guaranteeing detection controls even when upstream providers act as a proxy.
 
-- scratch containers
-- ubuntu feature-full container
-- single agent (claude)
-- multi-agent swarm (10x agents)
-
-I've tested these use cases:
-- limited to AWS
-- complete internet access
-
+**Multi Agent Swarm (~10x Agents)**<br>
+Here I deploy an agent swarm (not artex!). This section demonstrates multi-pod and agent communication, whilst still restricting outbound internet access and tool call.
+It also highlights the volume of signal this system *can* gather (depending on your policies!) and why the data processing engine is such a core component.
 
 ## Network Tests
-Lets try out:
+**Domain and IP Allowlisting**<br>
 
-- Port knocking
-- Decimal IDMS checks
-- PRoxy outobund via allowlist
-- ICMP tests
+**IDMS Monitoring & IPv4 decimal representations**<br>
+
+**DNS Exfiltration**<br>
+
+**Port knocking**<br>
+sss
+
+**ICMP Testing**<br>
+sss
+
+## Forensics
+**Workload snapshot retrieval and processing**<br>
+sss
+**Next generation PCAP capture**<br>
+ssss
+
+## Data Processing
+**Pause and resume workloads**<br>
+ssss
 
 
+# Closing
+This project is super interesting to me, and I think I'm going to continue improving it in the background. I don't think this problem, or the core primitives are going away any time soon, and I expect this area to gain even more traction in the coming ~~years~~ months.
 
+I make no claim that this is perfect, please feel free to contribute, spin your own thing. If you're working on anything similar, or have any comments on the concepts, please [get in touch](https://www.linkedin.com/in/ashley-kingscote-87581094/)!
