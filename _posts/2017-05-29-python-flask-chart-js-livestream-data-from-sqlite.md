@@ -24,11 +24,11 @@ Flask applications typically use SQLite but they dont have too. SQLite is a sing
 
 [Here is the full code](https://github.com/akingscote/python_flask_timeseries), read the below to get a breakdown of what is going on and how to run it properly.
 
-# Files
+## Files
 
 The files might look a bit intimidating at first unless you are familiar with Flask. I have broken the files up to keep it nice and simple.
 
-## create_database.py
+### create_database.py
 
 This file does exactly what it says - it creates the SQLite database. This file should be used once and then pretty much left alone. What it does is it creates the database schema using SQLAlchemy through a method called Object Relational Mapping. This basically means that we can define a Python Object (class) and SQLAlchemy will do the magic to create the database scheme. This defined the tables, any relationships and what type and size the fields are.
 
@@ -74,7 +74,7 @@ print 'finished'
 
 ![](/images/sqlite.png)
 
-## feed_data.py
+### feed_data.py
 
 Once the database has been created, you can run the feed_data.py script separately. This will feed a random integer value into the value field and the current datetime into the timestamp field every second. This is simulating some timeseries data.
 
@@ -106,7 +106,7 @@ con.close()
 
 Here I am creating an engine object from the create_engine class and then connecting to my sqlite database. Then ive put a continuous loop in (not the best) to add data. A timestamp is taken using the datetime.utcnow() function, and a random integer between 0 and 100 is inserted. Then the code sleeps for a second before repeating. This means that the timeseries data will be at one second interface. This is just a little script to simulate some timeseries data.
 
-#### The rest of the files
+### The rest of the files
 
 Im not going to explain how flask works or its architecture. Basically, HTML code goes into the Templates directory and Javascript and CSS goes into the Static directory (it dosent have to be like that, its just how their documentation has it). Ive actually created the javascript inline on the home_page.html file just for clarity.
 
@@ -139,7 +139,7 @@ app.run(debug=True)
 
 I have downloaded the ChartJS and JQuery files locally so that they can be used offline. The files are imported into my base.html which means that they will be available on every page as every page is based on base.html
 
-## home_page.html
+### home_page.html
 
 There is a HTML5 <canvas> tag that will hold the chart. The rest is all done through javascript.
 ```

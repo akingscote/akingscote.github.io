@@ -15,7 +15,7 @@ This post documents my observations and experiences regarding the current state 
 > Absolutely **zero** AI has been used to write this post. Mainly out of principle, considering it's a bit of a rant about LLMs.
 {: .prompt-warning }
 
-# Personal development and creative experimentation
+## Personal development and creative experimentation
 For nearly 10 years, this blog has been a tiny slither into my mindset and expertise that I've been nurturing throughout my professional life. There is little crossover with my actual work, and doesn't demonstrate some of the difficult challenges and technically complicated, and complex solutions I've built over the years (my *quality* as an engineer). What it **does** demonstrate is a wide breadth of ideas, passion for technology, *some* expertise, and sometimes innovation. It's a showcase of original thought and creativity, built upon compounding years of expertise.
 
 As someone who prides themselves on being a competent engineer, I've always strived to keep up to date and adapt to the latest technologies. I remember  working with [YUI](https://en.wikipedia.org/wiki/YUI_Library) and [AngularJS](https://en.wikipedia.org/wiki/AngularJS), I'm no stranger to wasting time and effort learning technologies that soon become sunsetted. It's a lesson that I'm fortunate to have learned early on, and something that I've consciously taken on board. I've always steered towards breadth of competencies, rather than a deep specialism, like becoming an absolute Golang wizard. Just like most engineers, I've always been naturally curious and find myself constantly reading cyber/technology books, as well as a considerable number of thought-provoking and life/perspective-altering non-fiction. Always learning, always improving, always growing.
@@ -26,7 +26,7 @@ It was Tim Urban's fantastic blog post from 2015, [The AI Revolution: The road t
 ![](../images/wheres-the-moat/Edge1.png)
 I've pondered the possibility of cold-fusion and the ramifications of infinite "free" energy. But concepts like cell-altering nano technology leading to infinite human life blew my mind. Especially when Tim said these concepts could happen in my lifetime. The lines between science fiction and reality blurred.
 
-## When did the tide change? (for me at least)
+### When did the tide change? (for me at least)
 I remember early on in my career, people would come to me and be like *"Bro, can you help me build this app?"* . The ideas were always terrible, but people came to me because I had the skills to build. 
 
 Nowadays, I need two hands to count the vibe-coded apps of terrible ideas i've been sent. Just because you *can* now build an application like the rest of us doesn't mean that you should. The barrier to entry is lower than ever, and only seems to be decreasing. Is that all you need now? an idea? The execution is gone. Fail fast, try again. Software and infrastructure is cheap and disposable. Keep going until something sticks.
@@ -35,7 +35,7 @@ Literally anyone can vibe-code an app. It's easy to use by design. The skills to
 
 The other week I posted a blog post of a [PII Anonymizer service](https://akingscote.co.uk/posts/pii-anonymizer-service/) that I "developed". The vibe-coded app **marked a first for this blog** and represents the tide of change I am going through. It was the first time that I *"published"* something that I didn't write. It was entirely vibe coded. Is there any point in publishing and sharing a Proof of Concept (PoC) anymore? I might as well just create a blog post detailing an idea, as **the execution is the easy part**.
 
-### The impact of blogging
+#### The impact of blogging
 When I first started this blog, it was an effort to document my thinking (almost more as a diary), and to serve as a kind of CV booster. For many years, the website wasn't even indexed, you wouldn't find it on any search engine, and it was never shared. It was **for me**, and my CV as an additional piece of evidence to demonstrate my interest and competence in technology and cyber.
 ![](../images/wheres-the-moat/wayback.png)
 
@@ -56,7 +56,7 @@ I'm fully aware that most of these viewers are bots, but it's still very surpris
 
 The analytics and the deep research has made me realise that these posts do reach people, even if not directly. Potentially, I am contributing to the improvement of LLMs, and their impact. 
 
-# LLMs are dumb right?
+## LLMs are dumb right?
 Now I fully understand the limitations of LLMs and pretrained transformers, I know they are token predictors, and I full understand that they may not get us to AGI (and ASI). But what I do believe, and I'm seeing the signals everywhere, is that LLMs in their current capacity are enough to disrupt the industry and have the potential for mass unemployment of white-collar workers. I've read [the illusion of thinking](https://ml-site.cdn-apple.com/papers/the-illusion-of-thinking.pdf), [smart until its dumb](https://emaggiori.com/smart-until-dumb/) and numerous others, and I understand what they are saying, but can't shake the feeling that it doesn't matter. The ceiling for LLMs is high enough, even if its not "thinking" and not *technically* intelligent.  LLMs are still incredibly capable, and don't show any signs of slowing down.  [Bondcap trend report (2025)](https://www.bondcap.com/report/tai/) and the [**unprecedented** levels of investment](https://www.reuters.com/technology/artificial-intelligence/trump-announce-private-sector-ai-infrastructure-investment-cbs-reports-2025-01-21/), the effective cold-war-esque race between USA & China for AGI, and the [goals of powerful CEOs](https://www.cnbc.com/2025/06/30/mark-zuckerberg-creating-meta-superintelligence-labs-read-the-memo.html) paint a picture of urgency with clear direction. The aim is to build the most intelligent AI first. There are only so many times the word **unprecedented** can be thrown around before it loses its impact.
 
 Everyone agrees that LLMs won't get us to AGI, but they may enable us to build the tools which *will* get us there (e.g. [DeepSeek is now writing kernels to improve DeepSeek performance](https://github.com/ggml-org/llama.cpp/pull/11453)). Just the other day Anthropic successfully [built a C compiler in rust with Claude](https://www.anthropic.com/engineering/building-c-compiler). Although not perfect, that's the capability today. What on earth is it going to be able to do in five years time?
@@ -75,7 +75,7 @@ Way before AI went mainstream, I remember heated discussions with colleagues in 
 
 It was kind of easy to distance myself from that issue, as I wasn't a truck driver. But with all the signals I see everywhere, I wonder if the truck drivers will outlast the SOC analysts, software engineers and GRC professionals. I know a few incredibly talented people who have already been affected by layoffs related to AI. Then I see things like [Anthropic's new legal tool](https://www.theguardian.com/technology/2026/feb/03/anthropic-ai-legal-tool-shares-data-services-pearson), [Google's CodeMender](https://deepmind.google/blog/introducing-codemender-an-ai-agent-for-code-security/) (AI application security tool), [Google Jules](https://jules.google/) and can see the writing on the wall for many more talented people.
 
-# The pace of change
+## The pace of change
 I've been fortunate to have a relatively varied career, with cyber security (specifically cloud) behind at the heart of it for many years. At times, I've found it challenging to stay up to date with all the latest developments. That means AWS/Azure/GCP/K8s developments, well architected designs, system architecture best practices and frameworks, governance and compliance, operating systems, package updates, cyber threats, critical CVEs, as well as the constant innovation and developments, security breaches and APTs that plague the industry. Zero trust models, service meshes, eBPF, observability engineering, chaos engineering, site reliability engineering, threat modelling, cloud native software patterns. I've signed up for **dozens** of newsletters, and have RSS feedly feeds that are just unusable now. Up until recently, I could *just about* keep up to date with whats going on (whilst also leaning on my colleagues and network for helping to cut through the noise).
 
 I've never known any different to upskilling, learning, and growing. But the speed of change related to AI is just **unprecedented** (there's that word again!), and it's exhausting keeping up. There are dozens more newsletters, blog posts, Youtubers, Twitteres, Linkedin leaders, and the AI companies are releasing new products weekly, as well as newsworthy updates using existing products (gas town, ralph wiggum, clawdbot, Moltbook in January 2026 alone!)
@@ -86,7 +86,7 @@ Where I want to be intentional (like writing this blog, or writing a technical w
 > I'd like a tool to help digest the pace of change and this evolving landscape. Something that reads the newsletters, twitter feeds, linkedin posts, RSS feeds, github issues, hacker news, mainstream news, and injects the information i'm interested in direct into my brain in real time. I get BBC news alerts about the prince of England going to court, but I'd rather get an alert about a new LLM model thats going to improve my quality of life.<br><br>Give me 30 mins and I'll just vibe code it and have a working PoC 🙃
 {: .prompt-info }
 
-# More fuel to the fire
+## More fuel to the fire
 The other week, [Anthropic's CEO](https://en.wikipedia.org/wiki/Dario_Amodei) released his enourmous essay entitled [The Adolescene of Technology](https://www.darioamodei.com/essay/the-adolescence-of-technology).
 
 My interpretation of the essay was that it was very negative, and pretty depressing and grim, but pretty much a reinforcement of [Bill Joy's points he made in 2000](https://sites.cc.gatech.edu/computing/nano/documents/Joy%20-%20Why%20the%20Future%20Doesn%27t%20Need%20Us.pdf). The key point I picked up on was Darios concern of ***motive* and *ability***, which resonated with me like a thunderbolt. Darios context was for LLMs to be used to create biological weapons (like [mirror life](https://www.oxfordstudent.com/2025/10/27/mirror/) and [gray goo](https://en.wikipedia.org/wiki/Gray_goo)), that would have previously been out of the reach of most individuals. With the advent of LLMs, learning is easier than ever, with LLMs providing step-by-step walkthroughs. He draws an interesting comparison to Ted Kaczynski, who was a dangerous combination of motive and ability. He was highly intelligent and knew how to make bombs, mixed with a nefarious motive, which created a terrible combination. That ability previously set a high barrier to entry for terrorism, which has been significantly lowered by LLMs.
@@ -110,7 +110,7 @@ In one of my many discussions around these topics, my friend make an interesting
 
 In the 1860s, Nitroglycerin manufacturing for making explosives used a one-legged stool, as the operator has to constantly keep an eye on the thermometer of the vat to avoid an explosion. The one-legged stool meant that the operator had to lean to keep themselves upright and stay alert. At one point in time, it was someone's job to sit on a stool all day. That's an example of one of many jobs that was replaced by the advancement of technology, which seems almost medieval now in hindsight. Maybe the future will see software development the same way, and this is all natural for human progress?
 
-# So where is the moat?
+## So where is the moat?
 So what is the skillset and ability that AI (or at least LLMs for now) will not be able to replace?
 
 We need to see LLMs as a cognitive amplifier. We need to be more productive and produce more in less time. LLMs lack creative thought and are not good at solving original problems.
@@ -143,7 +143,7 @@ Good ideas are hard, good architectures are hard; building proof of concepts to 
 
 This isn't doomsaying, [it's pragmatic realism](https://youtu.be/rByrD_R9Vuo?si=mw7K3AS0ts-G6ysZ&t=1888). If you know what the moat is, please let me know.
 
-# What can we do?
+## What can we do?
 Now more than ever, you need to upskill constantly and fight off the brain rot.
 Using AI day to day is a given, that's the minimum. I don't mean copy and pasting from OpenAI/Gemini web apps, I mean using agentic AI tools. You are the coach and not the player, but you need to be in shape.
 
@@ -158,7 +158,7 @@ The technology won't just appear, it'll trickle through the scene gradually as i
 As [Karpathy puts it (Dec 2025)](https://x.com/karpathy/status/2004607146781278521): 
 > Roll up your sleeves to not fall behind.
 
-# Where do you start?
+## Where do you start?
 You start here. Do these exact things and make sure you understand them. No doubt they will be out of date by next month, but if you don't know what these are, you're already behind.
 
 1. Understand what LLMs are and aren't
@@ -167,7 +167,7 @@ You start here. Do these exact things and make sure you understand them. No doub
 4. Build your own agent (mainly as a learning exercise, even if you don't use it). As little as [100 lines of Python code is enough to make an AI agent in the top 74% of SWE bench](https://github.com/SWE-agent/mini-swe-agent).
 5. Build **and** deploy a complex application you've built via speckit and an AI tool (your own agent, or Claude, Gemini CLI, Codex, Github Copilot CLI)
 
-# Predictions for the future
+## Predictions for the future
 It feels inevitable to me that there will be a rise in personalised software. For service-first, bespoke needs, abstractions around software. We are basically there already, it just feels like there are a few more abstractions to make to help make that "motive" piece even easier.
 
 Abstractions around abstractions around abstractions until we hit the ultimate (dream?) of everything being piped into our brains.

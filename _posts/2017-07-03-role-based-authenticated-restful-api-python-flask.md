@@ -24,7 +24,10 @@ Using flask-restless, two API's are created. One publishing the "User" data and 
 MANAGER.create_api(User, methods = ['GET', 'POST', 'PATCH', 'DELETE'], preprocessors=user_api_settings)
 ```
 
-# admin and developer can see Accounts API MANAGER.create_api(Accounts, methods = ['GET', 'POST', 'PATCH', 'DELETE'], preprocessors=account_api_settings)
+```
+# admin and developer can see Accounts API
+MANAGER.create_api(Accounts, methods = ['GET', 'POST', 'PATCH', 'DELETE'], preprocessors=account_api_settings)
+```
 
 Each API defines which table they are getting data from. The table Object Relational Mapping (ORM) schema is imported from the create_database file. The methods indicate which HTTP verbs can be performed on the API. RESTful API's are nearly always built around HTTP as it readily conforms to the standards as described in [Roy Fieldings dissertation.](https://www.ics.uci.edu/~fielding/pubs/dissertation/fielding_dissertation.pdf) There are two additional variables that can be supplied which are **preprocessors** and **postprocessors**. Preprocessors can be used to apply a function to any request parameters/message before the request is processed, whereas postprocessors allow functions to be applied to the response data. In this case, before a request is completed we want to check that a user is allowed access to the API so therefore we need to use the preprocessors.
 

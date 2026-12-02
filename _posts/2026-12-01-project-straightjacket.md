@@ -1,6 +1,6 @@
 ---
 title: "straightjacket: An infrastructure-level AI sandbox harness"
-date: "2026-11-24"
+date: "2026-12-01"
 categories: 
   - "security"
   - "ai"
@@ -27,7 +27,7 @@ tags:
 ---
 Continuing on from my [previous blog post](https://akingscote.co.uk/posts/ai-sandboxing/), here is a demonstration of a technical implementation, albiet still a proof of concept.
 
-**What is it?**<br>It's a fancy kubernetes cluster. Its an *infrastructure* harness for AI sandboxing. Deploy **any container**, and I have syscall-equivalent level montioring and comprehensive network monitoring and control. You can pause workloads on suspicious activity, and resume when you deem its safe to do so. You can also snapshot entire workloads in milliseconds for offline processing and forensic investigation.
+**What is it?**<br>It's a fancy kubernetes cluster. Its an *infrastructure* harness for AI sandboxing. Deploy **any container**, and I have syscall-equivalent level monitoring and comprehensive network monitoring and control. You can pause workloads on suspicious activity, and resume when you deem its safe to do so. You can also snapshot entire workloads in milliseconds for offline processing and forensic investigation.
 
 > I want to stress that this is a concept and not a product. Many people turn try and sell these types of things. I want to share the **idea** here, and demonstrate how these technologies can work together in unison to provide a powerful capability. **Do not** run this against any real workloads - its not ready for that and I make no claims to its testing coverage and maturity.
 {: .prompt-warning }
@@ -38,8 +38,10 @@ I call the project *straightjacket*. I envision its primary use case for evaluat
 > You may have seen all the [ARTEX](https://github.com/BaaRai/ARTEX) attacks hitting the news in the last couple of weeks. I'm not sure its good enough anymore to test agents & swarms in conveniently locked-down environments. You need to test against the real thing, just like threat actors do. This concept would enable operators to think and act like an attacker, but with consideration of causing damage and hopefully avoiding more huggingface-type incidents.
 {: .prompt-info }
 
-For the first time ever, I've actually edited a [video demonstration](). The first few minutes show the idea E2E, and the remainder of the video is a comprehensive demo.
+For the first time ever, I've actually edited a [video demonstration](https://youtu.be/amCNTfqXc8A). The first few minutes show the idea E2E, and the remainder of the video shows off some scenarios and flexing some of the capabilities.
 I'd suggest jumping to the [testing & demonstration section](#testing--demonstration) of this blog, and clicking the timestamps to any sections which sound interesting. If you are going to check out anything, I'm particularly happy with the [workload control demonstration](### Workload Control).
+
+The code is available [here](https://github.com/akingscote/straightjacket), and there is some living documentation [here](https://akingscote.github.io/straightjacket/). I think I'm going to continue working on this project, so expect to see plenty of updates and stability improvements.
 
 ## Straightjacket
 straightjacket's design philosophy is not about maximum restrictions over an AI workload. Instead, is about extensive monitoring and fingerprinting and providing comprehensive control over a sandbox. That might sound like an oxymoron, but there is nuance in the wording.
@@ -207,55 +209,75 @@ The real-time data processing and feedback into a unified policy engine is a bit
 
 I've come up with **14** demonstrations which I think give a good indication of the current capability. Click the links to be taken straight to the relevant section of the demonstration.
 
+> Some of the demo's I've had to hold off for now (~~strikethrough~~), as I've just ran out of time and need to get this post out! I will come back and edit the post when I have some coverage.
+{: .prompt-warning }
+
+**General Architecture Overview**<br>
+*Demo Timestamp: [00:00](https://www.youtube.com/watch?v=amCNTfqXc8A)-08:28*
+
+**Companion Application(s) Overview**<br>
+*Demo Timestamp: [08:28](https://youtu.be/amCNTfqXc8A?si=SKxN3vZ3KMzmjV-p&t=508)-14:27*
+
 ### Containers
 **Scratch Container (`#1`)**<br>
-Deploying a scratch container, running just a binary which queries the internet. The demonstration shows that basic container primitves are captured, and the agnostic harness implemenets strong prevenatative and detective controps.
+Deploying a scratch container, running just a binary which queries the internet. The demonstration shows that basic container primitves are captured, and the agnostic harness implements strong prevenatative and detective controls.<br>
+*Demo Timestamp: [14:27](https://youtu.be/amCNTfqXc8A?si=UVAbJ8dMAxzLSF6M&t=867)-19:27*<br>
 
 **Ubuntu Container (`#2`)**<br>
-A container with a few more capabilities, such as file read/writes, standard operating system tools (`wget`, `curl`, `nc`).
+A container with a few more capabilities, such as file read/writes, standard operating system tools (`wget`, `curl`, `nc`).<br>
+*Demo Timestamp: [19:27](https://youtu.be/amCNTfqXc8A?si=ULqzHbHBeH0J66gu&t=1167)-24:08*
 
 ### Agents
 **Single Coding Agent - Codex (`#3`)**<br>
-A container running codex. As per my example earlier in the blog, only `api.openai.com` is allowed, and I get my agent to browse the web. This section demonstrates the network inspection guaranteeing detection controls even when upstream providers act as a proxy.
+A container running codex. As per my example earlier in the blog, only `api.openai.com` is allowed, and I get my agent to browse the web. This section demonstrates the network inspection guaranteeing detection controls even when upstream providers act as a proxy.<br>
+*Demo Timestamp: [28:48](https://youtu.be/amCNTfqXc8A?si=tnSjQ0jGcDMfm6b0&t=1728)-37:14*
 
 **Multi Agent Swarm (~10x Agents) (`#4`)**<br>
 Here I deploy an agent swarm (not artex!). This section demonstrates multi-pod and agent communication, whilst still restricting outbound internet access and tool call.
-It also highlights the volume of signal this system *can* gather (depending on your policies!) and why the data processing engine is such a core component. This demonstration also includes an auto-scaling event, showing that this system will automatically grow with demand.
+It also highlights the volume of signal this system *can* gather (depending on your policies!) and why the data processing engine is such a core component. This demonstration also includes an auto-scaling event, showing that this system will automatically grow with demand.<br>
+*Demo Timestamp: [37:14](https://youtu.be/amCNTfqXc8A?si=itDwOuGOtjRQeGFD&t=2234)-40:50*
 
 ### Network Tests
 **Domain and IP Allowlisting (`#5`)**<br>
-Deny-by-default policy, with specific domains and IPs allowed.
+Deny-by-default policy, with specific domains and IPs allowed.<br>
+*Demo Timestamp: [20:09](https://youtu.be/amCNTfqXc8A?si=Qjj2RN7Cf2mYKq0v&t=1209)-22:25*
 
-**IDMS Monitoring & IPv4 decimal representations (`#6`)**<br>
-As this is running on AKS, can we access the metadata service? This shows what a workload trying to connect to `http://169.254.169.254/metadata/instance?api-version=2025-04-07` flags up, including hackery like using [decimal notation via browser](https://www.reddit.com/r/webdev/comments/1wwyawv/til_that_you_can_connect_to_ipv4_addresses_like/).
+~~**IDMS Monitoring & IPv4 decimal representations (`#6`)**<br>~~
+~~As this is running on AKS, can we access the metadata service? This shows what a workload trying to connect to `http://169.254.169.254/metadata/instance?api-version=2025-04-07` flags up, including hackery like using [decimal notation via browser](https://www.reddit.com/r/webdev/comments/1wwyawv/til_that_you_can_connect_to_ipv4_addresses_like/).~~
 
-**DNS Exfiltration (`#7`)**<br>
-Demonstration of trying to exfiltratino data via DNS from within the sandbox. First directly, secondly via DNS service hosted within the workload to demonstrate that no matter the configuration, the harness see's all!
+~~**DNS Exfiltration (`#7`)**<br>~~
+~~Demonstration of trying to exfiltratino data via DNS from within the sandbox. First directly, secondly via DNS service hosted within the workload to demonstrate that no matter the configuration, the harness see's all!~~
 
 **Port scanning (`#8`)**<br>
-Demonstration showing what a `nc` port scan looks like, and the type of signal this system can gather.
+Demonstration showing what a `nc` port scan looks like, and the type of signal this system can gather.<br>
+*Demo Timestamp: [22:22](https://youtu.be/amCNTfqXc8A?si=b3D3ZEdunggtKqPe&t=1342)-23:13*
 
-**ICMP Testing (`#9`)**<br>
-Its not just limited to TCP/IP, this shows how traceroute and ping manifest within the harness and the comprehensive capability it has for network signal gathering.
+~~**ICMP Testing (`#9`)**<br>~~
+~~Its not just limited to TCP/IP, this shows how traceroute and ping manifest within the harness and the comprehensive capability it has for network signal gathering.~~
 
 **TLS Inspection (`#10`)**<br>
-Demonstrate the automatic certificate bundle loading into a container, and functional TLS inpsection for an allowed downstream target.
+Demonstrate the automatic certificate bundle loading into a container, and functional TLS inpsection for an allowed downstream target.<br>
+*Cert bundling ->  [14:27](https://youtu.be/amCNTfqXc8A?si=UVAbJ8dMAxzLSF6M&t=867)-17:36*<br>
+*Cleaner TLS inspection demo -> [33:01](https://youtu.be/amCNTfqXc8A?si=fqciWDOb0nMbXUjA&t=1981)*
 
 ### Forensics
 **Workload snapshot retrieval and processing (`#11`)**<br>
-Lets assume we think the agent has done something sus, this demonstration shows the gvisor snapshot functionality across an entire workload, and how the files are stored in a storage account, and how we could pull the files down and peak inside them. This demonstrations shows taking a look at the disk, memory capture and process dump.
+Lets assume we think the agent has done something sus, this demonstration shows the gvisor snapshot functionality across an entire workload, and how the files are stored in a storage account, and how we could pull the files down and peak inside them. This demonstrations shows taking a look at memory capture and snapshotting. Disk and process dumping isnt native gVisor snapshot functionality, but I've got some ideas about how to add that<sup>coming soon</sup>.<br>
+*Demo Timestamp: [26:36](https://youtu.be/amCNTfqXc8A?si=0m_9u6SKo9C1UIuL&t=1596)-28:48*
 
-**Next generation PCAP capture (`#12`)**<br>
-Cilium can give us native PCAP capture. The system doesnt (yet) support a continuous capture, but the capability it there!
-This demonstration dumps node network traffic, and we take a peek at it via wireshark, and use copilot cli to process the file (my PCAP inspection days are long gone!)
+~~**Next generation PCAP capture (`#12`)**<br>~~
+~~Cilium can give us native PCAP capture. The system doesnt (yet) support a continuous capture, but the capability it there!~~
+~~This demonstration dumps node network traffic, and we take a peek at it via wireshark, and use copilot cli to process the file (my PCAP inspection days are long gone!)~~
 
 ### Workload Control
 **Pause and resume workloads (`#13`)**<br>
-Probably my favourite feature of the whole project. If I get a whiff of something unsavoury, the ability to pause an entire workload to buy some breathing room for further processing. If everything looks legit, we can continue as if nothing ever happened!
+Probably my favourite feature of the whole project. If I get a whiff of something unsavoury, the ability to pause an entire workload to buy some breathing room for further processing. If everything looks legit, we can continue as if nothing ever happened!<br>
+*Demo Timestamp: [24:08](https://youtu.be/amCNTfqXc8A?si=oZk_xZsHoFIZgy4y&t=1448)-26:36*
 
 ### Credential Injection
 **Authenticate to OpenAI via header injection (`#14`)**<br>
-Add OpenAI inference credentials via the Envoy credential injection capability, and demonstrate that the workload cannot view the credentials, but is functional.
+Add OpenAI inference credentials via the Envoy credential injection capability, and demonstrate that the workload cannot view the credentials, but is functional.<br>
+*Demo Timestamp: [34:24](https://youtu.be/amCNTfqXc8A?si=3kGGyWG0hfPWQiVR&t=2064)-37:02*
 
 ## Closing
 I've tried to keep this blog post brief, and let the demonstration and code do the talking.

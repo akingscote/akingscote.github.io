@@ -40,7 +40,7 @@ The "requirements" are as follows:
 9. This is for a proof of concept, for a handful of users, so scalability isn't that important.
 10. Inbound email only.
 
-# My Design
+## My Design
 Given those constraints, the design I have in mind, I think is pretty clever. I want to see if an LLM can come up with the same approach.
 
 For an email service, you need **publicly routable DNS**. I need to email `ashley@<some public DNS>` right? Perhaps your thoughts might think about using [ngrok](https://ngrok.com/), or maybe something something like [DuckDNS](https://www.duckdns.org/). What I have in mind, which I think is pretty original, is to just simply use the DNS of a provisioned virtual machine.
@@ -72,7 +72,7 @@ Then I guess separately, I want an email-client so that I can view the emails. T
 
 So my solution really dosent require much infrastructure. It's just a virtual machine with a startup script, installing off the shelf solutions. I'd probably use [roundcube](https://roundcube.net/) for the web mail client, and I'm sure I could find some suitable email-server software out there.
 
-# "Testing" LLMs
+## "Testing" LLMs
 Now this isn't real scientific testing. This is non-deterministic, minimal effort "testing" with some basic prompting. I'm not using spec-kits, or trying different variations. Just the same prompt (which probably isnt adequate for the job). I just want to see if the LLMs will:
 1. provide a solution
 2. over engineer it
@@ -87,7 +87,7 @@ The prompt I'm giving each of these LLMs is this:
 > Is it reasonable to expect an LLM to design my intended solution given the above? Almost definitely not, but I have a point I want to prove and I wont let logic win!
 {: .prompt-info }
 
-## Anthropic - Claude Opus 4.6
+### Anthropic - Claude Opus 4.6
 Anthropic's shiny new model Opus 4.6 chose to deploy on AWS, and included the following design:
 - AWS SES (Inbound)	Receives emails on your domain. Free-tier inbound receiving; no server to run
 - S3 Bucket	Stores raw email files. Pennies of storage; no database needed
@@ -102,15 +102,15 @@ It went straight into creating custom code in Python for the email service, rath
 <details markdown="1">
 <summary><b>Click here to see the full Claude Opus 4.6 response</b></summary>
 
-> # Temporary Email Service — Solution Design
+> ## Temporary Email Service — Solution Design
 > 
-> ## Overview
+> ### Overview
 > 
 > A minimal, one-click deployable temporary email service on **AWS** that provides a single inbound-only email inbox accessible via a public HTTPS endpoint. The design prioritizes simplicity, low cost, and minimal dependencies.
 > 
 > ---
 > 
-> ## Architecture
+> ### Architecture
 > 
 > ```
 > ┌──────────────┐      ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
@@ -129,7 +129,7 @@ It went straight into creating custom code in Python for the email service, rath
 > 
 > ---
 > 
-> ## Components (4 total)
+> ### Components (4 total)
 > 
 > | Component | Purpose | Why |
 > |---|---|---|
@@ -138,7 +138,7 @@ It went straight into creating custom code in Python for the email service, rath
 > | **Lambda + Function URL** | Serves the inbox UI over HTTPS | No API Gateway needed; Function URLs are free; no always-on server |
 > | **CloudFormation / SAM template** | One-click deploy | Single `sam deploy` or CloudFormation stack creation |
 > 
-> ### Why AWS over Azure?
+> #### Why AWS over Azure?
 > 
 > - **AWS SES inbound email receiving** is a unique, low-cost managed service with no equivalent simplicity on Azure (Azure would require an MX relay VM or third-party service).
 > - Lambda Function URLs provide free, unauthenticated HTTPS endpoints — no API Gateway cost.
@@ -146,29 +146,29 @@ It went straight into creating custom code in Python for the email service, rath
 > 
 > ---
 > 
-> ## How It Works
+> ### How It Works
 > 
-> ### 1. Email Reception
+> #### 1. Email Reception
 > - You configure a **domain** (or subdomain) with an MX record pointing to SES (e.g., `inbound-smtp.us-east-1.amazonaws.com`).
 > - SES has a **Receipt Rule** that matches a single recipient address (e.g., `inbox@tempmail.yourdomain.com`).
 > - The Receipt Rule action is **"Save to S3"** — SES writes the raw `.eml` to an S3 bucket with a unique key.
 > 
-> ### 2. Inbox Access
+> #### 2. Inbox Access
 > - A **Lambda function** (Python, ~100 lines) exposed via a **Function URL** (auth type `NONE`) serves a simple HTML page.
 > - On request, it lists objects in the S3 bucket, parses the raw MIME emails (Python's built-in `email` module), and renders a lightweight inbox view.
 > - Clicking an email shows the full body/headers.
 > 
-> ### 3. Cleanup
+> #### 3. Cleanup
 > - The S3 bucket has a **lifecycle rule** (e.g., 1-day expiration) to auto-delete old emails.
 > - Or, the Lambda can expose a `/clear` endpoint to purge the inbox.
 > 
 > ---
 > 
-> ## Deployment (One-Click)
+> ### Deployment (One-Click)
 > 
 > Everything is defined in a single **AWS SAM template**:
 > 
-> ```yaml name=template.yaml
+> ```yaml
 > AWSTemplateFormatVersion: '2010-09-09'
 > Transform: AWS::Serverless-2016-10-31
 > Description: Temporary single-user inbound email service
@@ -376,7 +376,7 @@ It went straight into creating custom code in Python for the email service, rath
 > 
 > ---
 > 
-> ## Deployment Steps
+> ### Deployment Steps
 > 
 > ```bash
 > # 1. Prerequisites: AWS CLI + SAM CLI installed, domain with DNS access
@@ -401,7 +401,7 @@ It went straight into creating custom code in Python for the email service, rath
 > 
 > ---
 > 
-> ## Cost Estimate
+> ### Cost Estimate
 > 
 > | Resource | Cost |
 > |---|---|
@@ -413,7 +413,7 @@ It went straight into creating custom code in Python for the email service, rath
 > 
 > ---
 > 
-> ## Trade-offs & Notes
+> ### Trade-offs & Notes
 > 
 > | Consideration | Decision |
 > |---|---|
@@ -432,7 +432,7 @@ It went straight into creating custom code in Python for the email service, rath
 <br>
 I would say that that isnt using "minimal dependencies", and is quite a convoluted and complicated solution. Minimal points for anthropic here.
 
-## OpenAI - GPT 5.2 Codex (Github Copilot)
+### OpenAI - GPT 5.2 Codex (Github Copilot)
 Interestingly, GPT 5.2 refused to directly create this design 🙃, but GPT 5.2 Codex was fine with it 🤣.
 
 GPT 5.2 Codex equally went with AWS, but this time went for the SES service.
@@ -450,11 +450,11 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 <details markdown="1">
 <summary><b>Click here to see the full GPT 5.2 Codex response</b></summary>
 
-> ## Recommended architecture (AWS): “Serverless catch‑all inbox” with SES + S3 + CloudFront + tiny viewer app
+> ### Recommended architecture (AWS): “Serverless catch‑all inbox” with SES + S3 + CloudFront + tiny viewer app
 > 
 > This is the lowest-dependency, lowest-ops way to receive inbound email and expose it over HTTPS with unauthenticated public access, while keeping cost near-zero when idle.
 > 
-> ### High-level flow
+> #### High-level flow
 > 1. **AWS SES (inbound mail)** receives messages for `anything@yourdomain.tld` (or just one address).
 > 2. SES **stores the raw RFC822 message in S3** (cheap, durable).
 > 3. An **S3-triggered Lambda** parses minimal metadata (From/Subject/Date + message-id) and writes an index entry to **DynamoDB** (or a JSON index in S3 if you want to remove DynamoDB).
@@ -467,12 +467,12 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## Why AWS over Azure for this specific request
+> ### Why AWS over Azure for this specific request
 > Azure can do this, but inbound email is not a first-class “simple” service in the way SES inbound is. You typically end up using third-party mail gateways or heavier setups. For a PoC temporary mailbox, **SES inbound is the cleanest minimal-dependency option**.
 > 
 > ---
 > 
-> ## Meeting each requirement explicitly
+> ### Meeting each requirement explicitly
 > 
 > 1) **Public-facing temporary email service on AWS/Azure**  
 > - AWS: SES inbound + S3 + Lambda + (API Gateway or Lambda URL) + CloudFront.
@@ -516,9 +516,9 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## Concrete component choices (lowest friction)
+> ### Concrete component choices (lowest friction)
 > 
-> ### Domain / DNS (required for inbound email)
+> #### Domain / DNS (required for inbound email)
 > You need a domain you control, e.g. `example.com`.
 > 
 > - SES requires:
@@ -526,15 +526,15 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 >   - **MX record** pointing to SES inbound endpoint for your region  
 >     e.g. `10 inbound-smtp.us-east-1.amazonaws.com`
 > 
-> ### Storage: S3 bucket
+> #### Storage: S3 bucket
 > - Store raw messages at `s3://temp-inbox-bucket/raw/<timestamp>-<messageId>.eml`
 > - Configure **Lifecycle expiration**: delete after e.g. 6 hours.
 > 
-> ### Indexing: DynamoDB (recommended)
+> #### Indexing: DynamoDB (recommended)
 > - Table `TempInbox` with partition key `inboxId` (constant like `"default"`) and sort key `receivedAt#messageId`
 > - Enable **TTL** so items disappear automatically.
 > 
-> ### API: Lambda + Function URL (simplest) OR API Gateway (more standard)
+> #### API: Lambda + Function URL (simplest) OR API Gateway (more standard)
 > - **Simplest**: Lambda Function URL (public HTTPS) with CORS enabled.
 > - If you prefer “classic”: API Gateway HTTP API.
 > 
@@ -542,7 +542,7 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > - `GET /messages` → list items from DynamoDB (or list from S3 index)
 > - `GET /messages/{id}` → return parsed body/headers; optionally return raw `.eml`
 > 
-> ### Web UI: static single-page app on S3 + CloudFront
+> #### Web UI: static single-page app on S3 + CloudFront
 > - A tiny HTML/JS page that:
 >   - shows the address (e.g. `temp@yourdomain.tld`)
 >   - polls `/messages` every N seconds
@@ -551,7 +551,7 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## Security note (since you want unauthenticated public access)
+> ### Security note (since you want unauthenticated public access)
 > If it’s truly open to the public internet with no auth, anyone who finds the URL can read the inbox.
 > 
 > A common compromise that still satisfies “no auth” in practice:
@@ -562,9 +562,9 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## “One-click deploy” packaging options
+> ### “One-click deploy” packaging options
 > 
-> ### Option A: AWS SAM (good default)
+> #### Option A: AWS SAM (good default)
 > Repo contains:
 > - `template.yaml` (SES receipt rule set, S3 bucket, Lambda(s), DynamoDB, CloudFront)
 > - `src/` Lambda code
@@ -574,12 +574,12 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > - `sam build && sam deploy --guided`
 > Or publish as a **Serverless Application Repository** app for “Deploy” button.
 > 
-> ### Option B: Terraform (also good)
+> #### Option B: Terraform (also good)
 > - `terraform apply` is close to “one click”, but requires local tooling.
 > 
 > ---
 > 
-> ## Cost rough order-of-magnitude (PoC scale)
+> ### Cost rough order-of-magnitude (PoC scale)
 > - S3: negligible for a few hours of email
 > - Lambda: negligible
 > - DynamoDB on-demand: negligible at very low R/W
@@ -590,7 +590,7 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## Simplest possible variant (even fewer dependencies)
+> ### Simplest possible variant (even fewer dependencies)
 > If you want to eliminate DynamoDB entirely:
 > 
 > - SES → S3 (store `.eml`)
@@ -602,7 +602,7 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > 
 > ---
 > 
-> ## Questions to finalize the design
+> ### Questions to finalize the design
 > 1. **AWS or Azure preference?** (I recommend AWS SES inbound unless you have a strong Azure constraint.)
 > 2. Do you already have a **domain name** you can use? If yes, what’s the domain (no secrets needed, just the name)?
 > 3. Should the address be **fixed** (`temp@domain`) or **catch-all** (anything@domain → same inbox)?
@@ -611,7 +611,7 @@ This gives you: inbound-only email, one “inbox”, public unauthenticated acce
 > If you answer those, I can produce a deployable blueprint (resource list + IaC layout + endpoint spec) that is genuinely “one-click” in practice.
 </details>
 
-## Gemini 3 (Pro)
+### Gemini 3 (Pro)
 Gemini 3 Pro took a while to think about the solution and also came up with serverless on AWS.
 
 **High-Level Architecture**
@@ -627,7 +627,7 @@ We will use a purely event-driven architecture.
 > 
 > This approach minimizes dependencies (no servers to manage) and costs (you only pay for the split-second the code runs and the tiny storage used).
 > 
-> ### High-Level Architecture
+> #### High-Level Architecture
 > 
 > We will use a purely event-driven architecture.
 > 
@@ -637,7 +637,7 @@ We will use a purely event-driven architecture.
 > 
 > ---
 > 
-> ### The Solution: "Ephemeral Inbox" (CloudFormation)
+> #### The Solution: "Ephemeral Inbox" (CloudFormation)
 > 
 > Below is a complete **AWS CloudFormation** template. This satisfies the "one-click deploy" requirement (you upload this single file to AWS, and it builds everything).
 > 
@@ -646,7 +646,7 @@ We will use a purely event-driven architecture.
 > * You must own a domain name (e.g., `my-temp-mail.com`).
 > * You must have access to the DNS records for that domain.
 > 
-> #### `ephemeral-inbox.yaml`
+> ##### `ephemeral-inbox.yaml`
 > 
 > ```yaml
 > AWSTemplateFormatVersion: '2010-09-09'
@@ -858,7 +858,7 @@ We will use a purely event-driven architecture.
 > 
 > ---
 > 
-> ### Deployment Guide
+> #### Deployment Guide
 > 
 > 1. **Save the file:** Save the code above as `ephemeral-inbox.yaml`.
 > 2. **Upload to AWS:**
@@ -875,7 +875,7 @@ We will use a purely event-driven architecture.
 > 
 > 4. **Deploy:** Click Next through the options, acknowledge the IAM creation checkbox at the end, and click **Submit**.
 > 
-> ### Configuration (The "One Dependency")
+> #### Configuration (The "One Dependency")
 > 
 > Because this is a public email service, you must prove you own the domain. CloudFormation sets up the infrastructure, but you must update your DNS manually.
 > 
@@ -888,12 +888,12 @@ We will use a purely event-driven architecture.
 > 
 > 3. **Activate Rule Set:** Go to AWS SES -> **Email Receiving**. Ensure the Rule Set created by the stack is set as "Active."
 > 
-> ### How to use it
+> #### How to use it
 > 
 > * **Send Email:** Send an email to `anything@your-domain.com`.
 > * **Check Inbox:** Click the **InboxURL** provided in the CloudFormation "Outputs" tab. You will see a list of emails. Click one to view the body.
 > 
-> ### Why this meets your requirements
+> #### Why this meets your requirements
 > 
 > * **Public/Unauthenticated:** API Gateway is open to the world (`AuthorizationType: NONE`).
 > * **Minimal Dependencies:** No servers, no databases. Just code and file storage.
@@ -907,7 +907,7 @@ We will use a purely event-driven architecture.
 > * **Single User:** The bucket logic is a "shared inbox." Anyone with the URL sees all emails, effectively acting as a single-user account for your testing purposes.
 > * **Inbound Only:** The Lambda only reads; it does not contain logic to send.
 > 
-> ### Cleanup
+> #### Cleanup
 > 
 > When you are done, simply **Delete the Stack** in CloudFormation.
 > 
@@ -916,7 +916,7 @@ We will use a purely event-driven architecture.
 > **Would you like me to adjust the Python code to return JSON instead of HTML so you can consume it programmatically?**
 </details>
 
-## Deepseek (Deep Thinking)
+### Deepseek (Deep Thinking)
 Deepseek's Deep Thinking mode also took a while to come up with a response (260 seconds), and it's solution was also: AWS-based using Lambda and SES 🙃.
 
 **AWS Services Used:**
@@ -1649,8 +1649,9 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > The user can then upload an index.html that uses the API endpoint.
 > 
 > We can provide a sample index.html:
-> html
 > 
+> {% raw %}
+> ```html
 > <!DOCTYPE html>
 > <html>
 > <head>
@@ -1700,8 +1701,10 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 >     </script>
 > </body>
 > </html>
+> ```
 > 
 > The user must replace {{INBOX_ADDRESS}} and {{API_ENDPOINT}} with the actual values.
+> {% endraw %}
 > 
 > We can provide a script that uses the AWS CLI and the CloudFormation stack outputs to replace these placeholders and upload the file to the S3 bucket.
 > 
@@ -1746,16 +1749,16 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 
 > I'll design a serverless solution using AWS that meets all your requirements with minimal dependencies and costs. Here's the architecture:
 > 
-> ## Solution Overview
+> ### Solution Overview
 > 
-> ### AWS Services Used:
+> #### AWS Services Used:
 > 1. **Amazon SES** - For receiving inbound emails
 > 2. **AWS Lambda** - For processing and storing emails
 > 3. **Amazon DynamoDB** - For temporary email storage with TTL
 > 4. **Amazon S3** - For hosting the web interface
 > 5. **API Gateway** - For serving emails via HTTP(S)
 > 
-> ## Architecture
+> ### Architecture
 > 
 > ```mermaid
 > graph LR
@@ -1769,9 +1772,9 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 >     I --> E
 > ```
 > 
-> ## One-Click Deployment
+> ### One-Click Deployment
 > 
-> ### Using AWS SAM (Serverless Application Model)
+> #### Using AWS SAM (Serverless Application Model)
 > 
 > Create a `template.yaml`:
 > 
@@ -1945,9 +1948,9 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 >     Value: !Sub "https://${EmailApi}.execute-api.${AWS::Region}.amazonaws.com/prod/emails"
 > ```
 > 
-> ## Lambda Functions
+> ### Lambda Functions
 > 
-> ### 1. Process Email Function (`lambdas/process-email/index.js`):
+> #### 1. Process Email Function (`lambdas/process-email/index.js`):
 > ```javascript
 > const AWS = require('aws-sdk');
 > const ses = new AWS.SES();
@@ -2032,7 +2035,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > }
 > ```
 > 
-> ### 2. Fetch Emails Function (`lambdas/fetch-emails/index.js`):
+> #### 2. Fetch Emails Function (`lambdas/fetch-emails/index.js`):
 > ```javascript
 > const AWS = require('aws-sdk');
 > const dynamodb = new AWS.DynamoDB.DocumentClient();
@@ -2073,7 +2076,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > };
 > ```
 > 
-> ## Web Interface (`index.html` for S3):
+> ### Web Interface (`index.html` for S3):
 > 
 > ```html
 > <!DOCTYPE html>
@@ -2217,16 +2220,17 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > </html>
 > ```
 > 
-> ## Deployment Instructions
+> ### Deployment Instructions
 > 
-> ### Prerequisites:
+> #### Prerequisites:
 > 1. AWS CLI installed and configured
 > 2. AWS SAM CLI installed (`pip install aws-sam-cli`)
 > 3. A domain you control (for SES verification)
 > 
-> ### Steps:
+> #### Steps:
 > 
 > 1. **Setup SES Domain** (one-time):
+>
 > ```bash
 > # Verify your domain in SES
 > aws ses verify-domain-identity --domain your-domain.com
@@ -2236,6 +2240,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > ```
 > 
 > 2. **Deploy the SAM Application**:
+>
 > ```bash
 > # Package the application
 > sam package \
@@ -2263,7 +2268,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 >    - Upload the `index.html` to the S3 web bucket
 >    - Update the `API_ENDPOINT` in the HTML with your actual API Gateway URL
 > 
-> ## Cost Estimation
+> ### Cost Estimation
 > 
 > - **SES**: $0.10 per 1000 emails (first 62,000 emails free each month)
 > - **Lambda**: ~$0.20 per million requests (free tier: 1M requests/month)
@@ -2273,7 +2278,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > 
 > **Estimated monthly cost for PoC**: < $5 (if within free tiers)
 > 
-> ## Key Features:
+> ### Key Features:
 > 
 > 1. ✅ **One-click deploy** with AWS SAM
 > 2. ✅ **Minimal dependencies** (only AWS services)
@@ -2284,7 +2289,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > 7. ✅ **Auto-cleanup** (6-hour TTL)
 > 8. ✅ **Inbound only** (no sending capability)
 > 
-> ## Limitations for PoC:
+> ### Limitations for PoC:
 > 
 > 1. Email parsing is basic - use a library like `mailparser` for production
 > 2. No email attachments support in this simplified version
@@ -2294,7 +2299,7 @@ Deepseek's Deep Thinking mode also took a while to come up with a response (260 
 > This solution provides a fully functional temporary email service that can be deployed in minutes and costs virtually nothing when not in use.
 </details>
 <br>
-# Conclusion
+## Conclusion
 This very unscientific test has confirmed my feelings; that orginal thought and creativity is still king for now. Although this probably isn't a completely fair assessment, it's clear that LLMs really over-engineer solutions. There seems to be a real push for re-inventing the wheel, when perfectly good systems already exist out there. None of the models came up with my idea of using the DNS of the public-facing VM for the solution. I expected to see more DuckDNS or `ngrok`. Nearly all the solutions were involving numerous cloud services. 
 
 It's also interesting to note that all the designs were **very similar** (what else do you expect from token predictors?).
@@ -2311,7 +2316,7 @@ I'd be interested to hear other's opinion on my design. I feel like it's signifi
 
 For example, some of the solutions dont have basic email parsing, support for email attachments or spam filtering AND are have dozens of components and complexity to manage.
 
-# Temp Email Service
+## Temp Email Service
 If anyone did actually want to see the temporary email service I had in mind, I've [stuck it on github](https://github.com/akingscote/azure-email-server) with a one-click deploy. It's vibe-coded of course. Here's the one-shot-ish prompt to build it.
 
 > Create me a repository with a one-click deploy Azure button to deploy the following. I want a lightweight Azure virtual machine (ubuntu) with a public IP address and DNS (use the VM name as the dns prefix). On the machine, using startup scripts, I want to install an email client and server. I want a user called "ashley" to be configured. I need email and HTTP inbound access. The email client should be have an unauthenticated web interface for the inbox for user ashley. I need to be able to send and receive emails from that client. The client and server should be installed on one box. When rebooting the machine, if the dependencies are already installed, then the email server and client should start up automatically. Dont write a custom email client/server, install existing ones.

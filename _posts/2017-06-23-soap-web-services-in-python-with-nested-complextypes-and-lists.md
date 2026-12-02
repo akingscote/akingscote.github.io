@@ -25,7 +25,7 @@ In WSDL, an element that contains multiple different types is called a ComplexTy
 
 For this example, i am using two different Python libraries. The first is called [zeep](http://docs.python-zeep.org/en/master/) and it is a SOAP client meaning it does not host the service, but connects to it. The second library is called [spyne](http://spyne.io/#inprot=Soap11&outprot=Soap11&s=rpc&tpt=WsgiApplication&validator=true) and is used in this example to host the SOAP service.
 
-# Creating and Hosting the Service
+## Creating and Hosting the Service
 
 In this example, im creating a number of ComplexTypes to demonstrate how to create the service with nested complex type element - a common business scenario. `class Player(ComplexModel): name = String age = Integer position = String class League(ComplexModel): name = String total_teams = Integer tier = Integer  class Team(ComplexModel): team_name = String player = Array(Player, wrapped=False) year_formed = Integer country = String league = League`
 
@@ -144,7 +144,7 @@ if __name__ == '__main__':
 
 Navigating to `http://localhost:8000/?wsdl` you will be able to see the WSDL. (Firefox had some issues with rendering the XML so use Chrome if you cant see anything) ![WSDL Screenshot](/images/example-WSDl.png)
 
-# Creating the Client
+## Creating the Client
 
 The client must connect to the services WSDL to understand the services & methods formats (called SOAP messages). Using the Zeep factory functionality, this is pretty painless.
 

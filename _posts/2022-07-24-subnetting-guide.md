@@ -17,7 +17,7 @@ Ever wonder why IP addresses have a max value of 255? Or why 192 is so popular? 
 
 Whenever i've needed to do actual subnetworking, i always just end up using a [subnet calculator](https://www.subnet-calculator.com/), rather than figure it out by scratch. However, recently i decided to try and remember how it all works and thought i'd write down some of my notes.
 
-# Networking and Subnetworking
+## Networking and Subnetworking
 
 An IPv4 address is 32 bits long, split across four octets. What on earth does that mean? It essentially means that each section of an IP address (x.x.x.x) (octet), is 8 bits long. A bit is a binary representation of being present or not being present. 0 means not present, 1 means present. So an octet could look like this:
 
@@ -29,7 +29,7 @@ or any other combination of ones and zeros, as long as there are eight in total.
 
 Now binary isnt very human readable, so we often use decimal notation, like 192.168.0.1. However, binary notation is very useful when it comes to subnetting and understanding how/why IPv4 networking works.
 
-## Converting Binary to Decimal
+### Converting Binary to Decimal
 
 Within an octet, each bit is either on/off, so the values are either yes/no, one/zero. However, when taken in combination with the entire octet, we can create more complex values. Similar to binary logic gates, we can create n2 combinations of decimal values. For example, `10101010` means 170, `11110000` means `240`, `00000000` means zero.
 
@@ -67,7 +67,7 @@ This example, has the left two positions set. Those positions are 128 and 64. Ad
 
  
 
-## Converting Decimal to Binary
+### Converting Decimal to Binary
 
 Converting binary to decimal is pretty straight forward, but how do we do the reverse?
 
@@ -97,7 +97,7 @@ So we have now figured out that the binary representation of 241 is
 
 `11110001`
 
-## Subnetting
+### Subnetting
 
 A CIDR essentially means how many consecutive bits are set in a subnet address. For example, /27 would look like this:
 
@@ -107,7 +107,7 @@ Which is also the same as saying `255.255.255.224` in decimal notation.
 
 Here are four questions, derived from CCNA type mock exam questions which really helped with my understanding.
 
-## How many subnets and hosts per subnet can you get from the network 192.168.51.0/29?
+### How many subnets and hosts per subnet can you get from the network 192.168.51.0/29?
 
 1. Convert both to binary
 
@@ -137,7 +137,7 @@ Network 32 192 168 51 255
 
 Answer is 32 Subnets and 6 Hosts
 
-## What is the broadcast address of the network 172.20.84.0 255.255.255.0?
+### What is the broadcast address of the network 172.20.84.0 255.255.255.0?
 
 1. Convert Both to binary
 
@@ -170,7 +170,7 @@ Broadcast 172 20 87 255
 
 Therefore the answer is 172.20.84.255
 
-## You are designing a subnet mask for the 192.168.97.0 network. You want 6 subnets with up to 16 hosts on each subnet. What subnet mask should you use?
+### You are designing a subnet mask for the 192.168.97.0 network. You want 6 subnets with up to 16 hosts on each subnet. What subnet mask should you use?
 
 We want 16 hosts on each subnet. Look at host portion
 ```
@@ -197,7 +197,7 @@ The netmask is /27 which means the address in decimal is 255.255.255.224
 
 Answer is 255.255.255.224
 
-## What valid host range is the IP address 172.31.187.160/23 a part of?
+### What valid host range is the IP address 172.31.187.160/23 a part of?
 
 1. Convert both to binary
 
@@ -227,7 +227,7 @@ Network 2 172 31 188 0 +2
 Network 3 172 31 190 0 +2
 Network 4 172 31 192 0 +2
 
-## Question is what is the last valid host range for 172.31.187.160?
+### Question is what is the last valid host range for 172.31.187.160?
 
 This node is in the first network. The first host is one after the network address (172.31.186.1) The last host will be Network 2 minus one. (172.31.187.255) Answer is 172.31.186.1 - 172.31.187.255
 

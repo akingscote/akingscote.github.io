@@ -25,7 +25,7 @@ The end result is that I can have an effective "Virtual ESXi" server, running an
 
 Supporting IaC, including packer image definitions, can be found [here](https://github.com/akingscote/msft-azure-nested-virtualization-windows-domain) <------.
 
-# Introduction
+## Introduction
 Nested virtualization [isn't a new capability for Microsoft (~2017)](https://azure.microsoft.com/en-us/blog/nested-virtualization-in-azure/), and as far as I'm aware, [AWS](https://repost.aws/questions/QUXqOvN3_dR-Gsv5CJC6rBpQ/what-aws-instances-can-support-nested-virtualisation) dosen't really support it, but [Google Cloud does](https://cloud.google.com/compute/docs/instances/nested-virtualization/overview).
 
 I've got a fair bit of experience building on-premise Windows domains (mainly Public Key Infrastructure), and trying to create immutable images of Windows domains is super frustrating. You've often got to wait for your Windows server Domain Controller (DC) to be up and running, and then try to coordinate numerous other machines to configure themselves and join the domain, which may require numerous restarts. If you want to configure the machines with ansible, you'll need SSH installed on the machines, which isn't (wasn't) default. It just gets really messy, complex, and slow.
@@ -46,7 +46,7 @@ Also, although the Windows kernels are [supposedly pretty much identical between
 {: .prompt-info }
 
 
-# Technical Details
+## Technical Details
 Let's assume that you have some Virtual Hard Disks (VHDs) and you want to deploy them in the above scenario.
 
 In order to use nested virtualization in Microsoft Azure, you'll first need to use a SKU that supports it.
@@ -113,7 +113,7 @@ Set-VM -Name "WindowsServerDC" -AutomaticStartAction Start -AutomaticStartDelay 
 Start-VM -Name "WindowsServerDC"
 ```
 
-## VM Networking
+### VM Networking
 There is only one piece of smoke and mirrors with this proof of concept, which is the networking.
 
 As we are just starting a `.vhd` file, all the VM's configuration is already set. If the VM is already joined to a domain, then when starting the VM, it'll still be joined. However, just because it's already joined the domain, dosent mean that the domain is reachable on this fresh deployment. 
@@ -192,7 +192,7 @@ For the Domain Controller, it's important to set the DNS to `127.0.0.1`, and run
 I'm just running the script directly with Powershell on boot: `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -file c:\temp\SetupNic.ps1"`
 ![](../images/nested-vms/setNIC.png)
 
-# Result
+## Result
 The proof of concept successfully demonstrates:
 
 - **On-demand domain environments**: Deploy a fully functional Windows domain (DC + member servers) E2E in under 10 minutes by attaching VHDs to a Hyper-V host VM in Azure.
@@ -206,7 +206,7 @@ Complete terraform example can be found [here](https://github.com/akingscote/msf
 
 Nested Virtualization is used by Microsoft themselves in the HCI stack. I recommend checking out [this video](https://www.youtube.com/watch?v=GwaP9b1N3mU), which served as inspiration for this idea.
 
-# Creating Virtual Hard Disks (VHDs)
+## Creating Virtual Hard Disks (VHDs)
 If you don't have a bunch of VHDs ready, you might want to deploy the above packer image (Hyper-V host) and use that to create the VHDs.
 
 So essentially create [this image with packer](https://github.com/akingscote/msft-azure-nested-virtualization-windows-domain/blob/main/hyperVWindowsServer2025/hyperVWindowsServer2025.pkr.hcl), then run [this](https://github.com/akingscote/msft-azure-nested-virtualization-windows-domain/tree/main/base) terraform, which will create what I call a "base" VM. It's just the Hyper-V enabled VM, with a decent size hard disk which will be enough to build out a few VMs.
@@ -251,7 +251,7 @@ In the above example, I've added in a SAS token for the `vhds` container within 
 
 Once that copy operation has completed, you are now in the starting position for the beginning of this blog.
 
-# Summary
+## Summary
 For security labs, training, or pre-production testing, this method reduces setup time to minutes while preserving on-premise behaviors. As Microsoft expands nested virtualization support (e.g., for Azure HCI), expect tighter integration and fewer workarounds.
 
 I'd like to try this proof of concept again when the 6th generation Packer image bug is fixed, allowing me to use NVMe images (assuming it's possible with Hyper-V). I'd also like to up the specification for the host VM, as well as the individual VMs within the host. I'd also like to explore more mature mechanisms for configuring the VM networking, without having to rely on OS-level scripts.

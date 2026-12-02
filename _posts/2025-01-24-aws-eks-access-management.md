@@ -25,7 +25,7 @@ This post explores the following AWS EKS technologies, and applies them to the c
 
 *At least that was the original intention. I wanted to provide reusable snippets for each of the technologies, but as I started, i realised that the post would just become far too long, so have settled for an overview of each.
 
-# Scenario
+## Scenario
 In order to wrap your head around these technologies, let's consider the following architecture.
 
 I've kept this diagram very high level, otherwise it [gets very messy](https://www.stacksimplify.com/course-images/aws-eks-alb-ingress-external-dns-route53.png) if you include all the actual resources required to pull something like this off. 
@@ -42,7 +42,7 @@ Of course, you could achieve this all in a single cluster, but you may want fine
 
 What follows is a delicate symphony for AWS and cluster permissions. Forget about least-privilege -- its hard enough to getting it to work as intended!
 
-# AWS EKS Authentication & Authorization
+## AWS EKS Authentication & Authorization
 I don't want to go into the details of the AWS and K8s API integrations - I just want to give an overview of the various EKS methods available to achieve the above scenario. The solutions to tackling this architecture have evolved over the years; blink and you'll miss it.
 
 With the above architecture in mind, we actually need two different kind of permissions:
@@ -62,7 +62,7 @@ There are four AWS-managed options available:
 
 AWS Perms, refers to the ability for the cluster to interact with resources in AWS. K8s perms, means the ability to act as a kind of provisioner - the ability to manage k8s resources (e.g. create pods).
 
-## aws-auth (2018)
+### aws-auth (2018)
 With the [launch of EKS](https://aws.amazon.com/blogs/aws/amazon-eks-now-generally-available/) back in 2018, [aws-auth ConfigMap](https://aws.github.io/aws-eks-best-practices/security/docs/iam/#the-aws-auth-configmap-deprecated) was the way to map AWS IAM Roles, Users & Groups to Kubernetes RBAC authorization.
 
 The `ConfigMap` would be added to your cluster during provisioning, and would reside in the `kube-system` namespace. Essentially, you edit the `ConfigMap`, to map between your IAM principals to your Kubernetes RBAC resources. It won't give your Kubernetes resource AWS permissions, but rather gives your AWS principals over your cluster.
@@ -71,7 +71,7 @@ With our scenario in mind; `aws-auth` dosent really give us anything useful. `aw
 
 Although aws-auth is [officially deprecated](https://docs.aws.amazon.com/eks/latest/userguide/auth-configmap.html), you can still [configure `ConfigMap` as an authentication mode](https://docs.aws.amazon.com/eks/latest/userguide/grant-k8s-access.html#set-cam). If you were curious, you can check out the [initial ConfigMap](https://amazon-eks.s3-us-west-2.amazonaws.com/1.10.3/2018-06-05/aws-auth-cm.yaml) from nearly 7 years ago.
 
-## Identity and Access Management (IAM) Roles for Service Accounts (IRSA) (2019)
+### Identity and Access Management (IAM) Roles for Service Accounts (IRSA) (2019)
 In 2019, [AWS released IRSA](https://aws.amazon.com/blogs/opensource/introducing-fine-grained-iam-roles-service-accounts/). Traditionally, containers would all share the credentials of the node (which is obviously a huge least-privilege concern), so the community had developed tools such as [kube2iam](https://github.com/jtblin/kube2iam) as a workaround, which redirected ec2 metadata traffic to specific containers.
 
 AWS released IRSA to address the problem, and avoid the need for workarounds by *"combining an OpenID Connect (OIDC) identity provider and Kubernetes service account annotations, to use IAM roles at the pod level"*. This means that customers can run multiple applications on the same EKS cluster, ensuring each application applies its own least-privilege rules.
@@ -84,7 +84,7 @@ IRSA does allow for that scenario, with a lot of very confusing configuration.
 
 IRSA is extremely flexible, and delivers on its promise of fine-grained access, but at the cost of significant complexity to implement and maintain. As well as the management complexity, there are other problems of running IRSA at scale, such as [100 OIDC identity provider limit per account](https://docs.aws.amazon.com/general/latest/gr/iam-service.html), and IAM trust policy size limit.
 
-## EKS Pod Identities (2023)
+### EKS Pod Identities (2023)
 At the tail end of 2023, [AWS released EKS Pod Identities](https://aws.amazon.com/blogs/containers/amazon-eks-pod-identity-a-new-way-for-applications-on-eks-to-obtain-iam-credentials/) to significantly simplify the administration of Kubernetes pod permissions, entirely removing the need to configure OIDC providers. One of the many reasons this is great, is because provisioning/configuring OIDC is an administrative AWS action, which a lot of Kubernetes administrators likely dont have permissions to do.
 
 EKS pod identities offers a simpler method for obtaining IAM permissions for EKS customers. AWS introduced a special new EKS service principal to establish trust between IAM roles and EKS.
@@ -160,7 +160,7 @@ EKS Pod Identity will not create the mapped service account in your cluster, you
 
 You can then give any K8s permissions you want, to that service account.
 
-## EKS Access Management (2023)
+### EKS Access Management (2023)
 Also at the tail end of 2023, (three weeks after the Pod Identity announcement) [AWS released EKS Access Management](https://aws.amazon.com/about-aws/whats-new/2023/12/amazon-eks-controls-iam-cluster-access-management/) to reduce the cumbersome multi-step process of using both Amazon EKS and Kubernetes APIs to configure access and permissions. 
 
 This new feature has two significant benefits:
@@ -187,5 +187,5 @@ It undermines the "less things to manage" aspect of EKS Access Management, but d
 
 So what about my precious scenario? EKS Access Management would help simplify giving my IAM principals permissions to create pods, especially in a multi-cluster scenario 🔥 BUT those permissions are not least privilege, and this feature does not give my pods permissions over AWS itself.
 
-# Conclusion
+## Conclusion
 With the above in mind, I think the best solution for my scenario is to use EKS Pod Identities. Using just a single technology solution, I can use least privileged access for K8s permissions, by creating RoleBindings for the service account, but with minimal administration for mapping the AWS permissions.

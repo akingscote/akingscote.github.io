@@ -34,10 +34,10 @@ So in the end, this blog is just showing off a vibe-coded PII anonymization serv
 > This was my own original idea (AFAIK), but the execution has been heavily slopey-shouldered onto Claude 🤖 using [Github speckit](https://github.com/github/spec-kit). After all, its 2026 - who writes proof of concepts by hand nowadays? I knew the architecture I wanted, I knew which technology I wanted to use, but I didn't want to integrate it all together from scratch.
 {: .prompt-warning }
 
-# PII Detection
+## PII Detection
 My go-to for PII detection is [Microsoft Presidio](https://microsoft.github.io/presidio/). There's no need to re-invent the wheel, and Presidio meets a lot of my requirements. Mainly being fast, context-aware(ish), offline and extensible.
 
-## Why Not LLMs?
+### Why Not LLMs?
 Before diving into Presidio, it's worth addressing the elephant in the room - why not just use an LLM for PII detection? There are a few reasons:
 
 1. **Offline capability** - I wanted this service to run entirely offline without external API calls. For sensitive data, sending it to a third-party API defeats the purpose of anonymization.
@@ -45,7 +45,7 @@ Before diving into Presidio, it's worth addressing the elephant in the room - wh
 3. **Determinism** - Pattern-based detection gives consistent, reproducible results. LLMs can be unpredictable.
 4. **Lightweight** - The service runs on modest hardware without requiring GPU acceleration.
 
-## Microsoft Presidio Overview
+### Microsoft Presidio Overview
 Presidio is an open-source SDK from Microsoft designed for PII detection and anonymization. It combines multiple detection methods:
 ![](../images/pii-anonymizer/presidio_detection_flow.gif)
 
@@ -56,7 +56,7 @@ Presidio is an open-source SDK from Microsoft designed for PII detection and ano
 
 But the main benefit for Microsoft Presidio, is that its extensible. You can register custom recognizers that plug into the same pipeline. This was crucial for my use case, as i'll explain shortly.
 
-### Limitations
+#### Limitations
 Presidio is excellent, but has some limitations that required custom work for my Microsoft Sentinel use case:
 
 1. No Street Address Detection
@@ -76,10 +76,10 @@ UK-style place names like "Newcastle upon Tyne" or "Stockton-on-Tees" can trip u
 
 To address these limitations, I (well claude) implemented eight custom Presidio recognizers. You can find them in [`backend/src/services/detector.py`](https://github.com/akingscote/pii-anonymizer-service/blob/main/backend/src/services/detector.py). It's not perfect, but I have found that fleshing out this PoC does help reveal these requirements.
 
-## Synthetic Data Generation
+### Synthetic Data Generation
 Detection is only half the problem. The synthetic data used for replacement needs to be realistic and contextually appropriate.
 
-### Faker
+#### Faker
 [Faker](https://faker.readthedocs.io/) is a popular python library that generates realistic fake data for a wide range of entity types:
 
 - Email addresses, phone numbers, URLs
@@ -103,15 +103,15 @@ This locale awareness is important when anonymizing multinational Microsoft Sent
 
 However, Faker has limitations. Its name generation is random and doesn't consider **cultural context**, and its location data can be obviously fake. That's where the specialised libraries come in.
 
-### Culturally-Aware Names
+#### Culturally-Aware Names
 The [names-dataset](https://pypi.org/project/names-dataset/) library provides name origin data. When anonymizing "Ahmed Hassan", the service generates a replacement name from a similar cultural background rather than "John Smith". This preserves the demographic characteristics of the dataset without exposing real individuals. It's also completely offline, and has 730K first names and 983K last names, extracted from the [Facebook massive dump (533M users)](https://www.theguardian.com/technology/2021/apr/03/500-million-facebook-users-website-hackers).
 
 One gotcha I ran into, was that the library originally generated names in native script. So "Mohammad Salah" would be replaced with something like "محمد عبدالله". While culturally accurate, this breaks the data and realism. The original `SigninLogs` contained romanised names, not Arabic script. I had to (claude had to 😅) modify the generator to use romanised versions of culturally-appropriate names, so "Mohammad Salah" becomes "Yusuf Ibrahim" rather than native Arabic script.
 
-### Offline Location Data
+#### Offline Location Data
 I used the [geonamescache](https://pypi.org/project/geonamescache/) library to provide an offline database of real cities with coordinates. This means location substitutes are real places with valid lat/long pairs, not obviously fake data like "Faketown, 0.0, 0.0".
 
-### IP Address Intelligence
+#### IP Address Intelligence
 The synthetic generator maintains network semantics:
 - Private IPs (10.x.x.x, 172.16-31.x.x, 192.168.x.x) are replaced with other private IPs
 - Public IPs are replaced with public IPs
@@ -119,12 +119,12 @@ The synthetic generator maintains network semantics:
 
 I'm skeptical about its accuracy, especially around how it will work with subnets not in CIDR notation, but I think its adequate for the PoC.
 
-# Demonstration
+## Demonstration
 I've put together a short video demonstrating the concept here:
 [![Watch the demo](https://img.youtube.com/vi/j9Kcnnft2YA/maxresdefault.jpg)](https://youtu.be/j9Kcnnft2YA).
 
 
-# Setup
+## Setup
 But you can deploy this pretty quickly, as its using the `ashleykingscote/pii-anonymizer:latest` docker image.
 Alternatively, click the "Deploy to Azure" button from the github repo:
 ![](../images/pii-anonymizer/deploy-to-azure.png)
@@ -191,7 +191,7 @@ Which will respond like:
 It's all using FastAPI behind the hood, so you can view the API documentation at `https://YOUR-URL/docs`
 ![](../images/pii-anonymizer/docs.png)
 
-# Notes
+## Notes
 In playing around with the Microsoft Sentinel preprocessing, I discovered that you can create workspace DCRs and perform some anonymization on data on the all tables. Unfortunately, it's not substitution, its more masking with something like this:
 
 ```

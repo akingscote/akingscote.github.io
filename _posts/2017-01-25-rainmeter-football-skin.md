@@ -6,7 +6,7 @@ categories:
   - "rainmeter"
 ---
 
-# OUTDATED - see the [new post](https://akingscote.co.uk/posts/updated-football-rainmeter-fixtures/) for fixes
+## OUTDATED - see the [new post](https://akingscote.co.uk/posts/updated-football-rainmeter-fixtures/) for fixes
 
 This post will show you how to create a dynamic Rainmeter skin that will show the upcoming two fixtures of your favourite team (as long as they are within the next 30 days). The end product looks a little something like this:
 

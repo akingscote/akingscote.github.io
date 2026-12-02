@@ -355,7 +355,7 @@ There is support for manually uploading logs to the `SecurityEvent` and  and `Wi
 
 The point here is to highlight the inconsistencies for Windows log ingestion, and how the KQL queries are adapted to be versatile in their handling of data sources.
 
-# Log Posioning in Microsoft Sentinel
+## Log Posioning in Microsoft Sentinel
 Ok, finally we are in a position to explore what I wanted to talk about... Log Poisoning in Microsoft Sentinel.
 
 The overview is this:
@@ -366,7 +366,7 @@ The overview is this:
 5. Fake incidents, upload masses of loads and just generally be a menace.
 
 
-## Azure Instance Metadata Service (IDMS)
+### Azure Instance Metadata Service (IDMS)
 The [Azure Instance Metadata Service](https://learn.microsoft.com/en-us/azure/virtual-machines/instance-metadata-service?tabs=windows) is a REST API that allows you to view and manage your virtual machine configuration from within the virtual machine.
 It's available at a well-known, non-routable IP address (169.254.169.254), which can only be accessed from within the VM. Communication between the VM and IMDS never leaves the host.
 
@@ -385,13 +385,13 @@ The most interesting endpoint category here, is the `identity` endpoint. When a 
 
 To be clear - just adding a managed identity to a Virtual Machine enables this endpoint. You can then optionally give the identity permissions to do things.
 
-## Azure Monitor Agent Authentication
+### Azure Monitor Agent Authentication
 The Azure Monitor agent [**requires** a managed identity to be assigned to your Virtual Machine](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-requirements#permissions).
 ![](../images/log-poisoning/ama-perms.png)
 
 The managed identity dosent need any permissions. It just needs to be added to the VM so that the IDMS is accessible (particularly the `/metadata/identity` IDMS endpoint) for the [AMA to function](https://github.com/Azure/azure-linux-extensions/blob/master/AzureMonitorAgent/agent.py#L1923).
 
-# AMA Log Ingestion
+## AMA Log Ingestion
 Unless configured for private access, the AMA will require a route to the internet (DCE) to upload logs to the log analytics workspace.
 
 You can force the AMA to go via a HTTP proxy, which is useful for enterprise environments which might not have direct outbound internet access.
@@ -482,8 +482,8 @@ All requests go to the following domain: `https://{workspace_id}.ods.opinsights.
 
 Payloads from Windows are in `XML` format, whereas requests from Linux are in `JSON`. Notice the distinction in the `Heartbeat` endpoints for Windows/Linux. One is "PostDataItems" and the other is "Post**Json**DataItems".
 
-# Spoofing data
-## Setup
+## Spoofing data
+### Setup
 Only a Linux machine can spoof Syslog logs, and a Windows machine can only spoof Event logs. However, you can spoof anything to the Heartbeat table. So a from a Windows machine you could spoof heartbeats for a Linux machine.
 
 Ok so lets tidy this up, and apply the learning to actually spoof data.
@@ -503,7 +503,7 @@ On Windows;
 5. Send curl `curl -H "Metadata: true" "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://monitor.azure.com"`
 ![](../images/log-poisoning/serial-get-token.png)
 
-## Lets Begin
+### Lets Begin
 To start this off, you need to acquire an access token for the managed identity of the Windows or Linux Virtual Machine thats integrated with Microsoft Sentinel. As with most cloud security vulnerabilities, this initial access phase is glossed over. Examples could include misconfiguration, credential leak or a RCE vulnerability.
 Remember, the virtual machine managed identity dosent actually need any permissions for the AMA to send logs to Microsoft Sentinel.
 
@@ -618,7 +618,7 @@ The table schemas are structured, and expect the uploaded data to be in a specif
 
 We can upload logs for computers that dont exist, with contents that never happened, on timestamps we've made up.
 
-## Headers
+### Headers
 For each request, you'll need to set the Headers as follows:
 ```
     "Content-Type": "application/xml; charset=utf-8",
@@ -644,7 +644,7 @@ For example, in the [Heartbeat table schema](https://learn.microsoft.com/en-us/a
 The same metadata colums exist for the [Syslog schema](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/syslog#columns) and [WindowsEvent schema](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/windowsevent#columns) and the [Event](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/event#columns) schema.
 `Heartbeat` data is free, by `Syslog` and `Event` data is not. 
 
-## Timestamps
+### Timestamps
 Spoofing the timestamps in all of the logs is also an interesting topic.
 
 For most table schemas, there are two timestamp fields. There is always a `TimeGenerated` field, which is the time that Microsoft Sentinel recieved the log. But depending on what table youre uploading to, there may be other Timestamp datatype fields. For example, in the `Event` table, there may be timestamps in the `EventData` column, and with the `Syslog` table, there is an [`EventTime` column in addition to `TimeGenerated`](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/syslog#columns).
@@ -656,7 +656,7 @@ For example, [the SSH Brute Force Analytics rule](https://github.com/Azure/Azure
 If there is a query which looks at the TimeGenerated field over a period of time, you'd be better off slowly spoofing logs to simulate a real attack.
 But if an analytics query looks at the EventTime field, then you could batch upload your logs with the time values already manipulated.
 
-## Heartbeat
+### Heartbeat
 For spoofing Heartbeat logs, from either a linux-based or windows-based ingestion token, you can send to either an XML or JSON endpoint.
 
 For XML- `https://{workspace_id}.ods.opinsights.azure.com/OperationalData.svc/PostDataItems`
@@ -805,7 +805,7 @@ Add in your subscription ID, workspace ID and ingestion token, and this will cre
 
 In theory, you could spam this endpoint with millions log, although `Heartbeat` data is not billable (`_IsBillable` is `False`).
 
-## Spoofing Windows
+### Spoofing Windows
 For Windows machines, the payload needs to be in XML format. I grabbed an example upload from the proxy, and had to modify some of the XML fields and attributes in order to have a successful spoof.
 
 The URL endpoint is: `https://{workspace_id}.ods.opinsights.azure.com/GenericEventDataService.svc/PostDataItems`
@@ -831,7 +831,7 @@ print(response.headers)
 print(response.text)
 ```
 
-## Spoofing Linux Syslog
+### Spoofing Linux Syslog
 For Linux machines, the payload is in JSON format. The payload is still zlib compressed.
 
 The URL endpoint is: `https://{workspace_id}.ods.opinsights.azure.com/OperationalData.svc/PostJsonDataItems?api-version=2016-04-01"`
