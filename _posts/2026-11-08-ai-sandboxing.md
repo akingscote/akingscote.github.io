@@ -45,12 +45,12 @@ Luis Cardoso has an [exceptional field guide to sandboxes for AI](https://www.lu
 
 Apologies in advance for the wall of text, this blog has taken way longer than i expected to write, let alone format.
 
-# Contents
+## Contents
 * TOC
 {:toc}
 
 
-# Introduction
+## Introduction
 At the end of September 2026, after the fallout of the Huggingface incident many people were quick to slate OpenAI's lack of security considerations. Obviously the unsupervised chaos that ensued was completely avoidable, but one interesting rebuttal came from on of their [developers on twitter](https://x.com/joedaroo/status/2104335929293127851). Their post entitled *"Its not just the f*cking sandbox"* captures the many nuances and challenges involving agent evaluation, especially as the scale and fidelity that a frontier lab has to operate. 
 
 > To start with the elephant in the room: yes, sandboxing is important, especially during model training and evaluation. 
@@ -62,7 +62,7 @@ The scale of their evaluations enourmous, with [Sam Altman commenting](https://x
 
 Before we get into it, I'm sharing the above to explicitly call out that headline news of frontier labs performing world-changing evaluations at a never seen before scale produces **its own set of sandboxing requirements which might not directly translate to your local coding agent use case** (e.g. concerns claude code agent having permissions to read your mailbox).
 
-# What is a sandbox?
+## What is a sandbox?
 Before the AI revolution, I used to build cyber-security labs and ranges for a living. I always considered those environments a sandbox, a self-contained environment where users could learn and upskill without harming anything.
 
 I restricted web access to specific websites, locked down general network connectivity, and used least-privilege access in VMs and containers to stop users cheating. I monitored audit logs, set up automated alerting and reporting, made admin permissions explicit opt-in, and added policy-based permissions models. The focus then was to stop users cheating, stop excessive cost, and provide a safe space for learning and experimentation.
@@ -71,7 +71,7 @@ The [Oxford dictionary](https://www.oxfordlearnersdictionaries.com/definition/en
 
 But nowadays, when I see people talking about sandboxes, it's nearly always in the context of running an agent, rather than a human getting to "play in a sandbox". Other contexts might be a reverse engineering workstation, or a forensic investigation environment. Our own experiences and use case influence how we think about sandboxes, and what our requirements are.
 
-## What do the authorities say?
+### What do the authorities say?
 A quick glance at how leading technical authorities define this contentious term. Some of these are in the context of their own products (e.g. claude code), rather than general terms.
 
 | Company | Definition | Notes | Reference |
@@ -82,7 +82,7 @@ A quick glance at how leading technical authorities define this contentious term
 | Vercel | isolated compute environments for running untrusted code, testing applications, executing AI-generated scripts, and more | Clear on isolation, but describes Vercel’s Linux-based setup rather than sandboxes generally. | [Understanding Sandboxes](https://vercel.com/docs/sandbox/concepts) |
 | Cloudflare | A sandbox is an isolated place to run code. The code cannot directly read the memory or data of your application. Your Worker decides which application APIs and data the code receives, and whether the code can reach the public Internet.| Specific to running code and internet-acccess | [Sandboxes on Cloudflare](https://developers.cloudflare.com/sandbox/)
 
-## My definition
+### My definition
 At its highest level, I think an **<u>AI</u> Sandbox** is an isolated execution environment with configurable controls that define and enforce the operating boundaries of workloads.
 
 By controls, I mean the ability to enforce specific limitations on what a workload can and cannot do.
@@ -91,7 +91,7 @@ By operating boundry, I mean that the sandbox needs to be able to do its job in 
 
 Obviously I have a lot more requirements than that, but I think the distinction here is defining controls in the definition for an **AI** sandbox specifically. 
 
-# Things I want to see in a sandbox ecosystem
+## Things I want to see in a sandbox ecosystem
 Subtly different from the definition, is the requirements that I have for a sandbox. **These change with the context.** Am i running an evaluation? Am i generating code? Am i reviewing internal process documents? Am I performing internal or external cyber security work? Its not a one shoe fits all.
 
 There's also a distinction between **a single agent running on my PC** and **an agent swarm running on an infrastructure harness**.
@@ -115,10 +115,10 @@ I think these are a little low-level and restrictve in their taxonomy, i'd sugge
 <details markdown="1">
 <summary><b>Click here to see my thoughts about each of these layers and the types of things I'd expect to be able to catch (~15 minute read)</b></summary>
 
-## Sandbox Taxonomy
+### Sandbox Taxonomy
 I'm trying to not repeat what [George has already covered](https://github.com/kajogo777/the-agent-sandbox-taxonomy), but supplement with additional opinions based on the context described above.
 
-### L1 Compute Isolation
+#### L1 Compute Isolation
 This is **the** fundamental requirement, without this these sandboxes are useless. I essentially need to run workloads, which require compute. When i say compute, I mean allocated memory, disk and processing that is useable for whatever workload I need to run - agentic or not.
 
 When i say isolation, i explicitly mean being strict sepereation so activity on one isolated environment cannot access, change or disrupt another.
@@ -129,7 +129,7 @@ Something that I find is often overlooked, is the [van eck](https://en.wikipedia
 
 This might fuel a requirement for a **dedicated** machine and resources, as opposed to shared or spot instances that cloud providers offer by default.
 
-### L2 Resource Limits
+#### L2 Resource Limits
 Memory leaks or excessive resource consumption can cause denial of service on the host and affect other users. I want to limit the resources available to each sandbox, whether that's disk space, memory allocation or CPU.
 
 I have a bonus requirement for elasticity. If I'm running a swarm of agents, I want the surrounding infrastructure to grow and scale without manual intervention, within limits I've chosen.
@@ -143,7 +143,7 @@ I want to block "workloads" (intentionally vague) to having access to certain fi
 
 I also want to track file creation, modification and deletion. Something like suspicious extensions could be an example of the type of thing I'd want to look our for.
 
-### L4 Network Boundary
+#### L4 Network Boundary
 Arguably, this is one of the most important boundaries to secure, with some of the trickiest controls to get right. If an agent can spin up another execution environment outside the systems I control and carry on working there, I've lost a significant control.
 
 Networking controls need to go beyond just the network layer. I'd like to see fine-grained control from the data link layer right up to the application layer. That means filtering IPv4 and IPv6 traffic, setting rules for TCP and UDP, and applying application-level controls to services like HTTP and HTTPS. If the workload can access a data-link interface, I'd want controls there too, including MAC address filtering. I'd also want DNS filtering and TLS inspection where it's supported and appropriate. If someone connects in or out over SSH or RDP, or anything else, I want to know about it. I'd want a deny by default, and slowly ease allowlist certain items as I figure out what are reasonable permissions.
@@ -175,7 +175,7 @@ The easy answer is to stop all outside access, but what if you need outside acce
 
 OpenAI recently (23rd October 2026) talked about their [new approach to model containment](https://openai.com/index/securing-our-frontier-model-training-environment/#:~:text=Our%20new%20approach%20to%20model%20containment,-Our), and how they essentially have "mocked the internet".
 
-### L5 ~~Credential management~~ Data protection
+#### L5 ~~Credential management~~ Data protection
 I'd frame this as a more generic data protection, credential management seems oddly specific, perhaps written for the coding agent perspective.
 
 Rather than starting with secrets (credentials?), I'd instead ask: "what assets would I want to protect that a sandbox might use". That could mean credentials, source code, customer data or anything else I don't want exposed or modified. Then I'd work backwards from those assets to the controls they need.
@@ -196,7 +196,7 @@ In thinking about these data requirements, it makes me think taht the sandbox is
 
 If we assume the shared resources and compute, then there will need to be a mechanism to exchange information between sandboxes. This *then* might circle back to the identity and trust relationship problem, and verifiable credentials (authentication) and authorization.
 
-### L6 Action Governance
+#### L6 Action Governance
 [George's definition here](https://github.com/kajogo777/the-agent-sandbox-taxonomy#l6--action-governance) focuses on whether the agent can perform destructive or unauthorised operations. The distinction is that an agent might have legitimate access to a resource, but that doesn't mean every action it could perform should be allowed.
 
 As explored, as we move up the stack and think about descructive controls like "dont delete my remote github code", that requires an identity, and policy and enforcement of that policy. That then branches requirements for policy owernship, accountability, oversight, review and auditing.
@@ -207,7 +207,7 @@ I'd also want to manage and track the actions of the agent, so that i could trac
 
 and of coruse, I want deny by default.
 
-### L7 ~~Observability & Audit~~ Monitoring, Observability & Auditing
+#### L7 ~~Observability & Audit~~ Monitoring, Observability & Auditing
 As I've covered in [previous blogs](https://akingscote.co.uk/posts/observability-in-a-nutshell/), I'm a little pedantic about security monitoring versus observability. They overlap, but I wouldn't use the terms interchangeably. I'd split this section of the taxonomy into monitoring, observability and auditing (and maybe even forensics tbh).
 
 To me, observability means having enough telemetry to ask questions I didn't anticipate, then slice and dice that data to understand what's happening at runtime. Security monitoring is more focused on detecting activity I care about like suspicious behaviour, policy violations and events that need investigation.
@@ -243,15 +243,15 @@ He derives a *different* definiton of a sandbox:
 - Sandbox: boundary + policy + lifecycle.
 - Runtime sandbox: isolation enforced by a runtime (Wasm, V8 isolates) rather than the OS.
 
-# Sandbox Technologoies
+## Sandbox Technologoies
 With all the above in mind, I'd like to try and simplify and explain some of the common primitives, core technologies and the various products/services that exist on the market. I'm going to avoid a detailed exploration of some of these items, as [Luis' great blog](https://www.luiscardoso.dev/blog/sandboxes-for-ai) covers that.
 
 Here is a bunch of the sandbox-related items *that I know about*. I've not actively researched any new items, so this list is no way exhaustive.
 
-## Primitives
+### Primitives
 Before we dive into sandboxing technologies, let me try and provide some baseline knowledge and alignment around the underlying technologies.
 
-### Computers 101
+#### Computers 101
 Lets start with understanding *computers* at a high level. Computers take inputs, processess them, optionally stores data, and produce output. Decades of engineering make it all appear as magic. Watch this [fantastic video on making logic gates from transistors](https://www.youtube.com/watch?v=sTu3LwpF6XI), and you can see how basic electronics set the scene for programmable computers.
 
 But in real terms, you need processing hardware, memory and storage to bundle together as *compute*.
@@ -273,10 +273,10 @@ So now we have a basic understanding of these key terms:
 - Bootloaders
 - CPU (and CPU architectrures)
 
-### CPU virtualisation
+#### CPU virtualisation
 Some virtualization technologies need help from the CPU itself. *Hardware-assisted* virtualisation uses processor capabilities such as Intel VT-x and AMD-V. These let a hypervisor run guest operating systems efficiently while retaining control over privileged operations and access to hardware.
 
-### Windows and Unix (and Linux)
+#### Windows and Unix (and Linux)
 Unix started as an operating system designed for multiple people and programs to share a computer. It grew into a family of systems built around processes, files and permissions, with a tradition of small tools that can be combined to do bigger jobs. The "everything is a file" idea comes from here. Many resources, including devices, pipes and sockets, can be accessed through file-like interfaces which gives programs a consistent way to interact with things.
 
 Linux follows those Unix conventions, but its kernel was developed independently. It's "Unix-like", rather than derived from the original Unix code. The kernel is [open source](https://github.com/torvalds/linux), and distributions such as Ubuntu combine it with libraries, tools and services to make a usable operating system.
@@ -287,17 +287,17 @@ Windows takes a different approach and has its own interfaces, permissions model
 
 So these are different operating system architectures, not necessarily different CPU architectures.
 
-### Virtualisation vs Emulation
+#### Virtualisation vs Emulation
 Virtualisation gives an operating system a virtual view of physical resources. With hardware-assisted CPU virtualisation, compatible guest instructions run on the real CPU under controlled conditions.
 
 Emulation however, recreates hardware behaviour in software, including the CPU. That lets an x86-64 PC run instructions intended for an Arm machine, although it's generally slower.
 
-#### QEMU
+##### QEMU
 [QEMU](https://www.qemu.org/) (quick emulator) is a full-system emulation engine that can support either. It can emulate a machine's CPU, memory and devices, or use the host's hardware virtualisation support.
 
 **An easy way to remember it, is emulation *emulates* the hardware and evertything beyond it. Virtualisation is just the kernel and operating system layers.**
 
-### Virtual Machines
+#### Virtual Machines
 A virtual machine (VM) is essentially a computer withiun a computer. It uses virtual CPU, memory and devices. The operating system running inside it is the "guest OS", and its kernel is the "guest kernel".
 
 A Virtual Machine Monitor (VMM) is software that runs and controls VMs. **Hypervisor** is another term used for the virtualisation layer, particularly the mechanisms controlling guest execution and isolation. The terms often overlap.
@@ -324,14 +324,14 @@ macOS isnt Linux based, and doesn't provide KVM natively. Apple supplies [Hyperv
 
 **Virtual machines need to use a machine which has a CPU with the virtualization hardware-assisted capability enabled** (excluding QEMU emulation ofc)
 
-### Trusted Exection Environment
+#### Trusted Exection Environment
 A Trusted Execution Environment (TEE) provides a protected environment for code and data while they're being used. Hardware-backed TEEs can restrict access from surrounding software which could include the OS or hypervisor.
 
 TEEs are primarily found in System on Chips. Many ARM-based SoCs include *TrustZone* which is ahardware security architecture separating secure and non-secure execution. Software in the secure world uses that separation to protect sensitive operations from the normal operating system.
 
 [OP-TEE](https://optee.readthedocs.io/en/latest/general/about.html) (open portable) is an open-source implementation, normally using Arm TrustZone, so its tied to ARM CPU architectures. It's software implementing a hardware-backed environment. But you can also run [OP-TEE under QEMU](https://optee.readthedocs.io/en/latest/building/devices/qemu.html), *emulating* an ARM system and its secure/non-secure worlds. It's useful for developing mobile or embedded components on a normal PC for interoperability. But a software-emulated TEE is a development environment and really dosent add anything in a sandboxing context.
 
-### Containers
+#### Containers
 I want all readers to make a concrete connection between containers and Linux. **Containers adoption is significantly the Linux-based type**. Mainly because of how lightweight linux environments are, allowing for fast and interoperable transfer and utilisation.
 
 The whole world runs on containers and kubernetes, but not many people take the time to understand how they work under the hood. I strongly recommend checking out [Liz Rice's Container Security book](https://www.oreilly.com/library/view/container-security/9781492056690/).
@@ -371,20 +371,20 @@ Windows and macOs doesn't have the Linux kernel capabilities described above. So
 
 Containers aren't *exclusively* a Linux concept. Windows also supports [Windows containers](https://learn.microsoft.com/en-us/virtualization/windowscontainers/about/), using Windows kernel mechanisms, but those are different from running Linux containers through Docker Desktop and are less interoperable and much less common.
 
-## Core Technologies
+### Core Technologies
 So now lets explore some core and common technologies that are leveraged in the world of AI sandboxing, that build upon those primatives (excluding TEEs, I was just sharing that because its interesting).
 
-### MicroVMs
+#### MicroVMs
 A microVM is a super lightweight VM with most of the functionaltiy and utiltiies stripped out, designed for fast startup and low resource overhead. hey are used for single-purpose, ephemeral workloads, but they still run their own guest kernel.
 
 They typically use lightweight filesystems like [busybox](https://busybox.net/about.html) which provide slimmed-down versions of common command-line utilities for a tiny overhead. You might find that a familiar command exists, but certain flags are missing 
 
 **MicroVMs are just a general term to describe super lightweight VMs, and not any specific underlying technology.**
 
-#### Firecracker (linux)
+##### Firecracker (linux)
 Firecracker is an open source VMM  <tool> developed by AWS. It powers their AWS Lambda and Fargate (container) services. It uses KVM on Linux to create and run microVMs. It strips back unnecessary devices and guest-facing functionality to reduce startup time, memory overhead and attack surface.
 
-### eBPF
+#### eBPF
 [eBPF](https://ebpf.io/what-is-ebpf/) (extended Berkeley Packet Filter) is *another* Linux kernel capability. It lets us load small programs that run inside the kernel, without rebuilding it or loading a traditional kernel module.
 
 It grew out of Berkeley Packet Filter, originally used for filtering network packets, but now supports much more like tracing application behaviour, investigating performance, networking and security controls. The [foundational changes can be found in this original commit](https://github.com/torvalds/linux/commit/bd4cf0ed331a275e9bf5a49e6d0fd55dffc551b8).
@@ -395,29 +395,29 @@ Once attached, the kernel runs the program whenever that hook is invoked. The ov
 
 For sandboxing, this could provide significant new visibility into what workloads are actually doing, and places to enforce certain controls. Workloads are **already** using these endpoints, eBPF just essentially attaches a listener to it. Useful exmaples include: system calls, process creation, file access and network activity.
 
-### Cloud Hypervisor
+#### Cloud Hypervisor
 [Cloud Hypervisor](https://www.cloudhypervisor.org/) is an open-source virtual machine monitor (VMM). Despite the name, it doesn’t replace the underlying hypervisorm, it uses KVM or Microsoft's hypervisor through to provide hardware-assisted virtualisation.
 
 Compared with a general-purpose VMM like QEMU, it focuses on modern operating systems. Each VM still gets its own guest kernel.
 
-### Kata containers
+#### Kata containers
 [Kata Containers](https://github.com/kata-containers/kata-containers) is a container runtime that runs containers inside lightweight VMs. Unlike a standard `runc` container, the application processes run against a **guest Linux kernel**. So we are getting layerd isolation.
 
 Kata integrates with `containerd` and kubernetes and uses a VMM such as Cloud Hypervisor or QEMU underneath. So you keep familiar container images but introduce a VM boundary between the workload and the host. So its a little slower than to startup than containers, but you get that added isolation.
 
 [Azure AKS pod sandboxing](https://learn.microsoft.com/en-us/azure/aks/use-pod-sandboxing) combine Kata Containers with [Cloud Hypervisor]( https://www.cloudhypervisor.org/).
 
-### Bubblewrap (Linux)
+#### Bubblewrap (Linux)
 [Bubblewrap](https://github.com/containers/bubblewrap) is a process sandboxing tool. It uses Linux namespaces to construct a restricted environment around an application.
 
 You choose which filesystem paths to expose and whether to isolate things like networking and process IDs. Its not "containers" specifically as it dosent ahve the whole distribution and lifecycle management.
 
-### Seatbelt (macOS)
+#### Seatbelt (macOS)
 [Seatbelt](https://github.com/chromium/chromium/blob/main/sandbox/mac/README.md) is macOS's process sandboxing mechanism. It applies policies that restrict what a process can access, including files, networking and operating-system services.
 
 Like Bubblewrap, it restricts processes rather than creating a separate machine. The application still shares the host’s macOS kernel though, so you dont have the same level of isolation.
 
-### gVisor
+#### gVisor
 gVisor have some strong opinions about sandboxing:
 - ["Containers are not a sandbox."](https://github.com/google/gvisor/blob/f51a205a8f4afbc5ab41aded070df74951b081ea/
 README.md#what-isnt-gvisor) 
@@ -438,9 +438,7 @@ The gVisor docs also explicitly call out [what gVisor **is not**](What isn't gVi
 
 For monitoring, can capture application-level syscall activity inside gVisor through its runtime monitoring interface. So this covers things like detecting unexpected shells, access to sensitive files or suspicious network connections. This interface is [SecCheck](https://github.com/google/gvisor/blob/master/pkg/sentry/seccheck/README.md) and streams application syscall and lifecycle events to an external monitoring process. There are Go and C++ receiver examples, and you have to roll your own integration into a SIEM.
 
-UPDATE: four days after I posted this blog, gvisor released [this blog](https://gvisor.dev/blog/2026/11/12/checkpoint-restore), reminding everyone that they have the functionality to save the full state of a gvisor sandbox to files. Every process, file, socket, memory. This is incredible functionality, and goes a long way towards my forensics requirements!
-
-### Web Assembly
+#### Web Assembly
 [WebAssembly](https://webassembly.org/docs/security/), usually shortened to Wasm, is a portable binary instruction format that runs inside a compatible runtime. Code written in languages like C, C++ or Rust can be compiled to Wasm and executed in a browser, or outside one using runtimes like Wasmtime. Despite the name, it isn’t exclusively a web technology. Years ago I remember [this video being sent around](https://www.youtube.com/watch?v=3LWgbjVWLug), suggesting it was going to be the next big thing, which hasnt really taken off.
 
 The useful distinction for sandboxing is that a Wasm module doesn't get direct access to the host’s system calls. Its memory accesses are bounds-checked (checked to stay within allowed area), and interactions with the outside world go through interfaces supplied by the host. Unlike a container or microVM, this isn't automatically a full Linux environment. You generally need code specifically compiled for WASM. You also still need to control the exposed host APIs and configure resource limits.
@@ -449,7 +447,7 @@ For a brilliant demonstration of WASMs capability, check out [Dustin Brett’s w
 
 Although a cool piece of tech, for AI sandboxing this isn't that useful. The main issue is compatibility. All code must target (compiled for) Wasm rather than just the common and interoperable architectures that we use every day. This [video from March 2026](https://www.youtube.com/watch?v=CgpjrrPdjFQ) suggests "no better sandbox [for AI agents]" which is a stretch. The argument there is that Wasm is a good fit for AI sandboxing because agent-generated code can only access host capabilities through interfaces you **explicitly expose**, rather than inheriting filesystem, network or process access. Its isolated memory and lightweight execution model also suit short-lived agent tasks. 
 
-### Serverless functions (e.g. lambda/function apps)
+#### Serverless functions (e.g. lambda/function apps)
 Serverless functions are a managed compute model - the provider handles management of the underlying infrastructure, so you can focus on the code and deployment.
 
 [AWS Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) is probably the most popular. AWS Lambda uses Firecracker VMs underneath the hood for isolation. Initialising an environment introduces a cold start, so Lambda can retain and reuse environments for subsequent invocations (warm start). Importantly, that means a new invocation does not necessarily get a fresh machine. Multiple AWS customers may share the physical hardware behind standard Lambda, but their workloads are isolated using Firecracker microVMs, so they each get separate guest kernels.
@@ -460,7 +458,7 @@ For AI sandboxing, tools like AWS powertools and Azures app insights provide *ap
 
 So serverless functions don't really give us anything net-new. You're using a managed service, which is just compute behind the scenes. They are designed for simplified workflows for software deployment and execution.
 
-### Nested virtualisation (nested guests)
+#### Nested virtualisation (nested guests)
 Nested virtualisation means running a VM inside a VM.
 
 The [Linux KVM documentation](https://docs.kernel.org/virt/kvm/x86/running-nested-guests.html) describes three levels:
@@ -480,10 +478,10 @@ Azure used to be the only cloud provider supporting nested virtualisation, but n
 
 Check out [Microsofts page on Hyper-V and nested virtualzation](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/nested-virtualization), [Google's equivelant](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview), and my own blog exploring the topic [*Microsoft Azure Nested Virtualization: Creating on-premise Windows Domain environments*](https://akingscote.co.uk/posts/azure-nested-virtualization-on-prem/).
 
-## Products/Services
+### Products/Services
 Ok, so now we've talked about the primitives, and then some core tech, we can now talk about some of the cool products/services that use both of these to provide capabiliies that can be used for sandboxing.
 
-### Tetragon (eBPF)
+#### Tetragon (eBPF)
 I'm a big fan of [tetragon](https://tetragon.io/docs/overview/), and have [blogged about it in the past](https://akingscote.co.uk/posts/aks-cilium-tetragon-ebpf/). 
 
 Tetragon is a runtime security observability and enforcement tool built on eBPF. By nature of it being eBPF based, its inherantly a Linux-centric capability.
@@ -501,7 +499,7 @@ For AI sandboxing, potential policies might include:
 
 The important bit is that Tetragon adds visibility **and** runtime controls. that doesnt mean its infalliable though, as it might be susceptable to things like [time of check and time of use bypasses](https://tetragon.io/docs/concepts/tracing-policy/) (see the big caution message).
 
-### Cilium (eBPF)
+#### Cilium (eBPF)
 I also love cilium, and have [blogged about it in the past](https://akingscote.co.uk/posts/aks-cilium-tetragon-ebpf/) 😂.
 
 [Cilium](https://docs.cilium.io/en/stable/overview/intro/) (from Isovalent, and now Cisco) provides networking, network security and observability using eBPF. Where Tetragon focuses on process and system activity, Cilium focuses on how workloads communicate. Its also eBPF powered so Linux based and its primarily focused on Kubernetes.
@@ -514,7 +512,7 @@ Application-layer enforcement isnt part of cilium directly, and requires integra
 
 For observability, [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) exposes network flows, workload identities, policy decisions, DNS activity and application-layer details where available. Lower-level datapath monitoring provides captured packet traces, drop notifications and debugging events. These help explain what an agent contacted and why traffic was allowed or rejected.
 
-### isoPCAP
+#### isoPCAP
 Isovalent (Cisco) recently (July 2026) [released IsoPCAP](https://isovalent.com/blog/post/introducing-isopcap-kubernetes-native-packet-capture-for-cloud-native-operations/) which is a Kubernetes packet-capture. It's basically `tcpdump` across all nodes within a kubernetes cluster. An agent runs on each node, while Kubernetes `PacketCapture` resources describe what to capture.
 
 The output is packet-level evidence in standard PCAPng (pcap next-generation) files, which you can inspect using tools like Wireshark. It also supports rolling pre-trigger buffers, allowing a capture to include traffic from *before* an event triggered its preservation. That could be super useful for a AI sandbox.
@@ -523,9 +521,7 @@ For AI sandboxes running in Kubernetes, this could help investigate unexpected o
 
 Capture files might also contain can contain credentials, prompts and other sensitive data. So you'd need to carefully consider scope, access control and retention of the outputs.
 
-Unfortunately its a commerical offering and is enterprise-only. I suspect similar functionality can be achieved with Cilium.
-
-### Falco
+#### Falco
 [Falco](https://falco.org/) is an open-source runtime threat-detection and monitoring tool, originally created by Sysdig and now a graduated CNCF project. It observes activity while workloads execute and generates alerts when that activity matches security rules. 
 
 Its host-level monitoring supports Linux, including physical servers, virtual machines and containers. Kubernetes is supported but isn’t required. **It does not provide equivalent native Windows kernel or syscall monitoring**.
@@ -546,14 +542,14 @@ Falco provides out the box rulesets and you can add custom rules, disable indivi
 Falco *used* to have direct integration with Gvisor, but its recently [been deprecated](https://github.com/falcosecurity/falco/pull/3797
 https://github.com/falcosecurity/falco/blob/master/proposals/20251215-legacy-bpf-grpc-output-gvisor-engine-deprecation.md#gvisor-libscap-engine-deprecation) 😢.
 
-### Tracepod (eBPF)
+#### Tracepod (eBPF)
 [Tracepod](https://tracepod.co.uk/) is a (free) eBPF-based container profiling and image-hardening tool. It observes which files, executables and libraries a container uses at runtime, then builds a minimised OCI image containing those components and their dependencies. The aim is to remove unnecessary software and reduce the container’s attack surface.
 
 It's eBPF based, so its Linux. It normally deploys as a Kubernetes DaemonSet, although it can run standalone on a Linux host.
 
 Tracepod's controls concern image contents, not runtime access enforcement. Its eBPF probes observe activity, not blocking file access, denying process execution or restricting network connections.
 
-### Microsoft Execution Containers (MXC)
+#### Microsoft Execution Containers (MXC)
 [Microsoft Execution Containers](https://github.com/microsoft/mxc) is an open-source, policy-driven containment system for applications, scripts and agent tools. *" sandboxed code execution system for running untrusted code"*. Its policy model covers filesystem access, networking and UI permissions, alongside execution settings such as the command, environment and timeout.
 
 It boasts cross-platform support:
@@ -569,14 +565,14 @@ The policies *enforce* access restrictions such as:
 
 For more info, check out [Jon Savils video on MXC (5th Nov 2026)](https://www.youtube.com/watch?v=oejDOONIfIs)
 
-### Azure Container Apps (ACA) Sandboxes
+#### Azure Container Apps (ACA) Sandboxes
 [Azure Container Apps Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview) provides managed, isolated compute environments for running untrusted code, agent tools and interactive workloads. Each sandbox has its own CPU, memory, disk and network boundary, using a container image as its root filesystem.
 
 Azure manages the infrastructure and provisions sandboxes from prewarmed pools for advertised "sub-second" startup. Through its SDK, CLI or portal, you can execute commands, manage files, expose ports and control lifecycle policies. Suspend and resume can preserve both memory and disk, allowing processes and working state to continue between tasks. Persistent volumes and snapshots support longer-lived workspaces. Networking controls include domain-based allow/deny rules, CIDR rules and VNet integration.
 
 This is a *managed containment service*, rather than a runtime-monitoring tool, but good to know its out there.
 
-### Azure Kubernetes Service (AKS) Trusted Launch
+#### Azure Kubernetes Service (AKS) Trusted Launch
 A lot of the technologies we've talked about are Kubernetes heavy, which is intentional, as in the sandboxing requirement exploration previously, I think many of my requrements (scaling, multi-tenancy, isolation, reporting...) fit nicely in Kubernetes. Couple that with some of the low level operating system items I've talked about, like trusted execution environmnets and TPMs... I think it would be great to talk about [Azure Kubernetes Service trusted launch](https://learn.microsoft.com/en-us/azure/aks/use-trusted-launch?pivots=azure-cli).
 
 I don't mean to focus on AKS specifically, but I'm more trying to highlight the full stack boot security, and dedicated machines.
@@ -585,27 +581,27 @@ Trusted Launch establishes trust in the (linux) nodes boot chain. For an Azure V
 
 This would be very useful as an additional layer for defence in depth. With an AKS cluster auto scaling, you could increase trust in the node, and bootstrap further higher up the stack components. Compound that with a dedicated machine to ensure complete tenant isolation would go a long way in creating strong starting foundation for an AI sandboxing ecosystem.
 
-### Daytona
+#### Daytona
 [Daytona](https://www.daytona.io/) is a service which provides programmable execution environments for coding agents, code interpreters and computer-use workloads. Its SDKs and APIs handle sandbox creation, command execution, files, Git operations, terminals and lifecycle management.
 
 Its isolation documentation distinguishes a capability for container sandboxes and VM sandboxes. Container sandboxes use Linux namespaces and enforced resource limits. Linux VM and Windows sandboxes have their own kernel and a hardware-virtualisation boundary.
 
 Networking controls include blocking outbound traffic, allowing selected domains or CIDR ranges, and authenticated access to exposed services. Scoped API keys control platform operations, while sandbox-to-sandbox networking requires explicit linking. One cool feature is credential substitution at network egress meaning you  supported integration can keep plaintext secrets outside the workload.
 
-### Northflank
+#### Northflank
 [Northflank](https://northflank.com/) is a commerical Kubernetes-based deployment platform that provides sandboxed execution alongside services, jobs, databases and build pipelines. Workloads can run on Northflank's managed infrastructure or through managed deployments in your own cloud environment.  Its uses cloud hypervisor microVMs, giving each sandbox a dedicated guest kernel and hardware-backed isolation. GPU sandboxes use gVisor.
 
 Sandboxes can start from container images and be managed through APIs, SDKs and the CLI. The platform supports ephemeral tasks, persistent agent environments and large parallel evaluation workloads. Volumes and S3-compatible storage can preserve data after execution environments are deleted.
 
 Controls include ingress and egress network policies, private endpoints, scoped API tokens and RBAC. Networking features include FQDN/IP-based restrictions and mutually authenticated service-to-service traffic. Secrets can be supplied as environment variables, mounted files or injected into outbound requests at egress.
 
-### Kubernetes Agent Sandbox
+#### Kubernetes Agent Sandbox
 [Kubernetes Agent standbox](https://agent-sandbox.sigs.k8s.io/) is an [open source](https://github.com/kubernetes-sigs/agent-sandbox) Kubernetes project for managing isolated, stateful execution environments. It introduces a `Sandbox` custom resource and controller, providing a standard API for workloads such as coding agents, code interpreters and interactive desktops.
 
 The controller manages the underlying pod, stable network identity, persistent storage and lifecycle. Additional resources provide reusable templates, allocation requests and prewarmed pools, reducing the delay before an agent receives an environment. The pod's Kubernetes `RuntimeClass` selects the actual sandbox runtime. Supported examples include gVisor’s userspace-kernel isolation and Kata Containers' VM-based isolation with a dedicated guest kernel. neat.
 
-### AI Security Institute (AISI) - Inspect Sandboxing tool kit
-The [AISI Inspect sandboxing tool kit](https://www.aisi.gov.uk/blog/the-inspect-sandboxing-toolkit-scalable-and-secure-ai-agent-evaluations) is an open-source collection of sandbox providers and technical guidance from the UK AI Security Institute. It integrates execution environments with [Inspect](https://inspect.aisi.org.uk/), the AISI's framework for evaluating AI capabilities. So **this is really geared towards evaluations rather than sandboxing specifically**, but there are some useful snippets that you could re-purpose for general sandboxing.
+#### AI Security Institute (AISI) - Inspect Sandboxing tool kit
+The [AISI Inspect sandboxing tool kit](https://www.aisi.gov.uk/blog/the-inspect-sandboxing-toolkit-scalable-and-secure-ai-agent-evaluations) is an open-source collection of sandbox providers and technical guidance from the UK AI Security Institute. It integrates execution environments with [Inspect](https://inspect.aisi.org.uk/), the AISI's framework for evaluating AI capabilities. So **this is really geared towards evals rather than sandboxing specifically**, but there are some useful snippets that you could re-purpose for general sandboxing.
 
 The toolkit includes three providers:
 • Docker Compose: multi-container evaluation environments using container isolation.
@@ -617,50 +613,45 @@ Its accompanying guidance considers three independent dimensions:
 - host isolation
 - network isolation
 
-### Blaxel
+#### Blaxel
 [Blaxel](https://docs.blaxel.ai/Sandboxes/Overview) is a commerical managed cloud platform that gives agents programmable execution environments. Its sandboxes provide a Linux filesystem, shell commands, running processes, streamed output and application previews, accessible through SDKs, REST APIs and MCP.
 
 Blaxel describes its current infrastructure as microVM-based. Environments can be customised using Dockerfiles. Its distinctive feature is automatic standby with memory preservation. Idle sandboxes are snapshotted, retaining files and process state, then resumed when needed. Blaxel advertises sub-25ms resumes from standby.
 
 Blaxels [outbound proxy](https://docs.blaxel.ai/Sandboxes/Proxy) supports HTTPS interception, credential injection and domain, HTTP-method and URL-path restrictions (under public preview though).
 
-### E2B
+#### E2B
 [E2B](https://docs.e2b.dev/) is [open source](https://github.com/e2b-dev/e2b), and provides programmable cloud sandboxes for coding agents, code interpretation, data analysis and computer-use workloads. Its Python and JavaScript/TypeScript SDKs expose command execution, interactive terminals, filesystem operations and services running inside the environment.
 
 The underlying E2B Runtime uses one Firecracker microVM per sandbox, giving each environment its own Linux kernel and hardware-virtualisation boundary. Docker images and build instructions define reusable templates.
 
 Sandboxes support pause/resume, snapshots and forking. Full-state snapshots preserve both filesystem and memory, allowing processes and loaded variables to survive a pause. Persistent volumes provide storage that exists independently of individual sandboxes. Logs, metrics and lifecycle events support operational monitoring. Network controls can disable internet access or restrict destinations by IP, CIDR and domain. **Outbound internet access is enabled by default**. Domain filtering uses HTTP Host headers and TLS SNI on supported ports, so can probably be circumvented.
 
-### NVIDIA Openshell Sandbox
+#### NVIDIA Openshell Sandbox
 NVIDIA's [openshell sandbox](https://docs.nvidia.com/openshell/how-it-works/sandboxes/overview) is an [open source](https://github.com/NVIDIA/OpenShell) policy-controlled execution environment for autonomous agents. *"OpenShell is the safe, private runtime for autonomous AI agents."*
 
 Its architecture supports Docker, Podman, Kubernetes and libkrun-based microVMs. 
 
 YAML policies define readable/writable paths, process identity, permitted network destinations and which executables can contact them. Network rules can also restrict API requests. You need additional middleware to provide inspection. Provider credentials are attached *outside* the workload rather than exposed as ordinary environment variables. Security decisions can be recorded as [OCSF events](https://ocsf.io/) (🔥) and exported through OpenTelemetry.
 
-### Cloudflare Sandbox AI Agents - Dynamic Workers
+#### Cloudflare Sandbox AI Agents - Dynamic Workers
 [Cloudflare's Dynamic Workers](https://blog.cloudflare.com/dynamic-workers/) execute code supplied at runtime inside isolated worker environments. A trusted parent worker loads the generated code, gives it selected capabilities and invokes its exported functions without deploying a separate application first.
 
 The underlying mechanism is V8 isolates (a spinoff of WASM engine), so not a Linux container or a guest VM. Each *isolate* has its own JavaScript execution environment, with additional isolation and security hardening supplied by Cloudflare's Workers platform. Lightweight startup makes this suitable for short-lived agent-generated programs that combine API calls and process results.
 
-### Docker Sandbox
+#### Docker Sandbox
 [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) run coding agents locally or on Docker-managed cloud infrastructure. For local execution, each sandbox runs in a microVM with its own Linux kernel. It also has a *private* Docker Engine, allowing an agent to build images and run Docker Compose without receiving access to the host Docker socket. Supported OS's include macOS, Windows 11 and Ubuntu Linux. Windows uses Windows Hypervisor Platform and not Docker Desktop. Linux requires KVM. 
 
 The security model includes policy-controlled outbound networking and host-side credential injection. **Local egress is deny-by-default**.
 
 Local sandbox compute and the CLI are free, including commercial use. Cloud compute and central organisation governance are paid, and cloud policies must be configured separately from local policies.
 
-### nono
-[nono.sh](https://nono.sh/) is an open-source (apache 2.0 licensed) local agent and tool sandbox. Its just a single binary (rust based). It uses Linux Landlock or macOS Seatbelt to enforce filesystem and network restrictions, while an external proxy can inject credentials without exposing them to the agent. Features include per-tool permissions, reusable security profiles, verification of signed skills and instructions, tamper evident audit logs, and file rollback.
-
-[Datadog have a great post](https://securitylabs.datadoghq.com/articles/guarddog-3-0-release/#built-in-sandboxing-with-nono-py-for-defense-in-depth) on integrating with their [GuardDog supply chain cli too](https://github.com/DataDog/guarddog)l.
-
-## Policy Engines
+### Policy Engines
 I've put these into their own section, because they are kind of agnostic tools that could be used in conjunction with some of the above to create an agnostic policy mechanism. 
 
 What I like about standalone policy engines, is the separation of authorisation policies from whatever system is implementing them. 
 
-### Kyverno
+#### Kyverno
 [Kyverno](https://kyverno.io/) is an [open-source](https://github.com/kyverno/kyverno), cloud-native policy engine. It is Kubernetes-first, although it also supports policy evaluation outside Kubernetes. Policies are declared using YAML resources, with pattern matching capabilities.
 
 In Kubernetes, Kyverno operates as an admission controller. So the API server sends proposed resource changes to it before accepting them. Policies can validate configurations, CRUD resources, and verify container images and associated metadata.
@@ -671,7 +662,7 @@ Kyverno also offers CLI-based checks for manifests and other structured configur
 
 I think it could be really cool to integrate with something like [Crossplane](https://www.crossplane.io/) so all resources everything is defined in the same method, and lives in the same place.
 
-### Open Policy Agent 
+#### Open Policy Agent
 [Open Policy Agent](https://www.openpolicyagent.org/) (OPA) is an [open-source](https://github.com/open-policy-agent), **general-purpose** policy engine that separates policy decisions from policy enforcement. An application supplies structured input (usually JSON) and OPA evaluates it against policies written in [rego](https://play.openpolicyagent.org/), returning an allow/deny decision.
 
 OPA does not prescribe the resources being governed. Input can describe users, tool calls, datasets, network destinations, deployment configurations or proposed infrastructure changes. This makes it useful for sharing policy logic across different agent frameworks and execution platforms.
@@ -680,7 +671,7 @@ For AI agents, a trusted tool broker could query OPA before executing an action,
 
 For Kubernetes, [OPA Gatekeeper](https://github.com/open-policy-agent/gatekeeper) provides admission-control integration, so you can achieve similar functionality to Kyverno. Exactly as with Kyverno, copilot tells me you can also integrate OPA with Tetragon and Cilium, but it looks non-standard.
 
-# Summary
+## Summary
 Damn what a monster this blog is. If anyone is still with me at this point, I hope this blog got you thinking about your own use cases and inspired you with some ideas.
 Anyone who knows me, knows I love a preamble. This whole post is essentially a precursor to what I orginally set out to do, build a proof of concept sandboxing harness using snippets and ideas from the above..
 
@@ -703,6 +694,5 @@ I'd essentially love to see what works and what doesnt work, and create an essen
 I'd hope to learn about any gaps, and iterate recursively on it.
 It would create a scalable, secure, dynamic and fine-tuned harness.
 
-# Abrupt sign off
-Apologies for the abrupt sign off here, it's taken literally days to write this, and you can probably tell i've ran out of steam towards the end here. I'll possibly/maybe/never edit and tidy up this ending in the future 
-
+## Abrupt sign off
+Apologies for the abrupt sign off here, it's taken literally days to write this. I'll possibly/maybe/never edit and tidy up this ending in the future 

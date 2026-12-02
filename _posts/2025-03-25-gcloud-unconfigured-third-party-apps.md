@@ -16,7 +16,7 @@ tags:
   - "unconfigured third-party apps"
 ---
 
-# Google Cloud - Managing Google's Unverified Authentication Library
+## Google Cloud - Managing Google's Unverified Authentication Library
 In Google Cloud, [Application Default Credentials (ADC) allows your code/applications to automatically find and use credentials](https://cloud.google.com/docs/authentication/application-default-credentials).
 
 For example, if writing terraform and using the official Google provider, it's [recommended to authenticate to Google Cloud using Application Default Credentials](https://cloud.google.com/docs/terraform/authentication).

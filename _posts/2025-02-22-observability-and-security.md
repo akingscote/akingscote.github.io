@@ -8,8 +8,8 @@ tags:
   - "engineering"
   - "security"
   - "soc"
-  - "SIEM"
-  - "SOAR"
+  - "siem"
+  - "soar"
   - "I.T"
 ---
 ## TL;DR
@@ -188,7 +188,7 @@ I'd highly encourage everyone to watch the video from the linked timestamp, as M
 
 My point here is that these fancy runtime security tools, that help improve your "observability" can be limited. They are often eBPF based which is a fantastic tool, but even then do not guarantee complete security insight.
 
-# Open Cybersecurity Schema Framework (OCSF)
+## Open Cybersecurity Schema Framework (OCSF)
 One exciting initiative gaining traction is the Open Cybersecurity Schema Framework (OCSF), which aims to address some of my points raised above.
 
 The [OCSF](https://schema.ocsf.io/) is an open-source effort by top cyberscecurity companies to define a standard schema for common security events. [OCSF is agnostic to storage format, data collection and ETL processes](https://github.com/ocsf/ocsf-docs/blob/main/Understanding%20OCSF.pdf).

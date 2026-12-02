@@ -33,7 +33,7 @@ This quirk only applies to the Virtual Machine roles, and isnt a privilege escal
 
 ![](../images/vm-domain-join/architecture.drawio.png)
 
-# Microsoft Entra ID (Azure Active Directory)
+## Microsoft Entra ID (Azure Active Directory)
 Microsoft Azure Directory Domains often get confused with the on-premises equivalents, which is probably what fuelled the [name change to Microsoft Entra ID](m ) in 2023. They really share very little similarities, there isnt group policy in an ~~AzureAD~~ Entra ID Domain, nor are there domain controllers to manage or server-roles to control.
 
 Although saying that, you can deploy ~~Azure Active Directory~~ Microsoft Entra Domain Services, which does provide the on-premise domain functionality to the cloud tenant. Or you can integrate your on-premise machines directly to Microsoft Entra ID, or use Azure Arch to manage on-premise machines but in Azure, or implement split tenancy, hash-only syncs etc... Basically, unsuprisingly, Microsoft Azure integrates nicely with the traditional Microsoft ecosystem and you can pretty much do whatever you want.
@@ -42,12 +42,12 @@ An Entra ID domain is essentially the **cloud-based identity provider and access
 
 This post is not concerned with any on-premise functionality, and just explores joining a Windows Virtual Machine to a Microsoft Entra ID tenant. You can think of a tenant as being synonymous with an organisation. 
 
-# Azure Virtual Machines & Domain Joins
+## Azure Virtual Machines & Domain Joins
 By joining a Virtual Machine to an AzureAD domain, you can manage access to the virtual machine via role-based access control. This could complement other services like Microsoft Azure Just-in-time access, where ports are opened closed on demand for authenticated users.
 
 This can sigificantly reduce your maintainence burden, shadow IT access and allow you to improve baseline security controls across your tenant, with things like forcing MFA sign on to your virutal machine. Essentially, there isnt any real reason *not* to join your machines to your tenant.
 
-# Azure AD Domain Join Extension
+## Azure AD Domain Join Extension
 To join a VM to a domain, you can install the Azure AD based Windows Login extension (they've only had 18+ months to update the name to EntraID Domain Join...)
 
 Go to your Virtual Machine, select Extensions from the sidebar, and search for the extension:
@@ -66,12 +66,12 @@ The extension file can be found at `C:\Packages\Plugins\Microsoft.Azure.ActiveDi
 As an adminstrator, you can run `dsregcmd /status` and confirm that your machine is AzureAD domain joined.
 ![](../images/vm-domain-join/dsregcmd-status.png)
 
-# Connecting to the Machine via RDP
+## Connecting to the Machine via RDP
 Connecting to a machine via RDP to an AzureAdJoined domain is a pain in the ass. It does not just work out of the box.
 
 There are at least two ways of doing it, which require either increasing your security exposure, or a not-insignificant amount of configuration.
 
-## 1. Sign in via web credentials
+### 1. Sign in via web credentials
 An [official guide](https://learn.microsoft.com/en-us/windows/client-management/client-tools/connect-to-remote-aadj-pc#connect-with-microsoft-entra-authentication) on connecting via RDP, suggests using connections via a web account. Here is [another guide](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows) which suggests the same. 
 
 Connecting via web credentials, you cannot specify an IP address in your RDP file. It must be a hostname.
@@ -99,7 +99,7 @@ As easy as that 🙃, you can now sign into your domain-joined VM as an Entra Us
 
 ![](../images/vm-domain-join/whoami.png)
 
-## 2. Disabling Network Level Authentication
+### 2. Disabling Network Level Authentication
 An alternative to the above, is to disable NLA on the remote machine, and modify your RDP client configuration file slightly before connecting.
 
 Network Level Authentication (NLA) is a security feature for Remote Desktop connections in Windows. It requires users to authenticate themselves **before** establishing a Remote Desktop session with a Windows machine. It helps protect the system from unauthorized access and spammed requests, by requiring valid credentials early in the connection process.
@@ -122,7 +122,7 @@ Now, open an RDP connection to the machine, and in the Windows sign in page, ent
 AzureAD\legit@ashleykingscotehotmailco.onmicrosoft.com
 ```
 
-# Azure Domain Join Internals
+## Azure Domain Join Internals
 As mentioned, you *could* easily decompile the `C:\Packages\Plugins\Microsoft.Azure.ActiveDirectory.AADLoginForWindows\1.3.0.0\AADLoginForWindowsHandler.exe` application to understand how it works. However, even just running the executable, the console outputs that it is updating the registry. I used a registry snapshot tool to take a before and after, and see which keys the utility is writing to.
 
 ![](../images/vm-domain-join/adding-registry-settings.png)
@@ -152,7 +152,7 @@ It seems to do other things (like sending a heartbeat), but the heavy lifting of
 
 This means you dont actually need the VM extension installed at all, you could just repeat those steps manually an join an Azure tenant.
 
-# Cross Tenant Domain Join
+## Cross Tenant Domain Join
 In an attacker-controlled tenant (`hackcorp.co.uk`), I created a virtual machine named `MyMaliciousWindowsMachine`, and added a system managed identity to it. There are no additional permissions attached to that managed identity, and the machine is **not** domain joined.
 
 On that machine, i proxy the internal metadata service externally, using [caddy](https://caddyserver.com/). I had to enable the NSG rules, and the local firewall rules to allow HTTP inbound.
@@ -183,7 +183,7 @@ This means that externally, anyone can access my metadata service.
 ![](../images/vm-domain-join/curl-header.png)
 
 
-## VM Domain Join
+### VM Domain Join
 In the victim domain, I get a completely fresh VM, which is **not** domain joined, but **does** have a managed identity assigned to it.
 
 That managed identity does not have any permissions assigned to it.
@@ -230,7 +230,7 @@ dsregcmd /AzureSecureVMJoin /debug
 
 This machine will successfully join the Malicious domain, using the credentials of my attacker-controller virtual machine.
 
-## Goofy RBAC Evaluation
+### Goofy RBAC Evaluation
 In the attacker-controlled tenant, I create a new user named `hacker@hackercorp.co.uk`.
 
 When i try and log into the victim machine as this user, i get a permissions denied error.
@@ -244,7 +244,7 @@ I can then successfully log into the machine, as my `hacker` user.
 
 So the Virtual Machine Administrator Login role is evaluated based off the values set in those registry settings, and NOT hardcoded to the tenant that the VM actualy sits in.
 
-### Responsible Disclosure:
+#### Responsible Disclosure:
 The above was submitted to Microsoft Security Research Center on the 15th October 2024.
 
 Submission number: `VULN-136902`

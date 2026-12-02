@@ -20,24 +20,24 @@ tags:
   - "guardrail"
 ---
 
-# Summary
+## Summary
 This blog post explores three AI guardrail products, and how to integrate them with the Strands Agents SDK. I [opened a pull request into the Strands Agents Samples repo](https://github.com/strands-agents/samples/pull/136) two months ago, and havent seen any updates on it, so have decided to just share the writeup anyway.
 
-# System-Level Safety
+## System-Level Safety
 [Meta's responsible use guide](https://ai.meta.com/static-resource/responsible-use-guide/) (for AI) essentially categorises inputs and outputs into an LLM model as system-level mitigations. 
 
 ![](../images/strands-agents-guardrails/meta-system-level-design.png)
 
 Anything going into an LLM model (inputs) has its own security risks. The model itself has its own security mechanisms built-in during training, which are classed as model-level mitigations. Any outputs from the model are syste-level considerations. Guardrails should be applied (where relevant) before interacting with the LLM, and before the reponse is returned to the user.
 
-# Understanding Guardrails
+## Understanding Guardrails
 Many organisations have serious concerns around the "black-box" nature of LLMs, and are extremely reluctant to send sensitive information to them. They often want guarantees that their data will not be used by the LLM providers for training or other purposes.
 
 One mechanism to address this concern, is to implement guardrails to strip out any sensitive information, such as PII, before it reaches the LLM. This way your sensitive information is either removed entirely, masked or substituted. The LLM cannot leak (or store) data it never receives.
 
 There are numerous LLM guardrail products out there, but I've chosen these three specifically because there are open-source components, their popularity, and their capability.
 
-## NVIDIA NeMo
+### NVIDIA NeMo
 [NVIDIA NeMo](https://www.nvidia.com/en-gb/ai-data-science/products/nemo/) is an open-source toolkit that adds programmable controls to applications built with LLMs. A key feature is its ability to be deployed as a standalone server, acting as a kind of proxy between a user and an LLM. This setup allows it to intercept all communications, evaluate them against predefined rules, and ensure the conversation stays on track before passing a final, vetted response to the user.
 
 Annoyingly, NeMo Guardrails uses a custom "modeling language" called [Colang](https://docs.nvidia.com/nemo/guardrails/latest/user-guides/colang-language-syntax-guide.html). According to NVIDIA, this language allows you to define conversational behavior and enforce rules in a "simple", readable way. Instead of complex code, you define user intents, bot messages, and the conversational "flows" that connect them. For example, you can create a guardrail to prevent a chatbot from discussing potenitally sensitive topics like politics, but allow the bot to greet a user.
@@ -83,7 +83,7 @@ Then you can start the server, refering your coinfigration would look like this:
 nemoguardrails server --config=my_app_confi
 ```
 
-## Guardrails AI
+### Guardrails AI
 [Guardrails AI](https://www.guardrailsai.com/) is an open-source guardrail framework, thats also available as a managed service. You can define your own guardrails, or easily apply guardrails from the community driven hub, which is essentially like a package manager for guardrails.
 
 For example, its super easy to download a profanity filter from the hub:
@@ -92,7 +92,8 @@ guardrails hub install hub://guardrails/toxic_language
 ```
 
 You can then apply it in your applicaiton via the guardrails AI SDK:
-```from guardrails.hub import ToxicLanguage
+```python
+from guardrails.hub import ToxicLanguage
 from guardrails import Guard
 
 guard = Guard().use_many(
@@ -105,7 +106,7 @@ except Exception as e:
     print(e)          
 ```
 
-## LLama Firewall
+### LLama Firewall
 At the [tail end of 2023, Meta announced PurpleLlama](https://ai.meta.com/blog/purple-llama-open-trust-safety-generative-ai/), which is a bunch of open-source tools to help with AI Security.
 
 LlamaFirewall is a part of this suite and acts as a security-focused guardrail system. It works by orchestrating a pipeline of specialized scanners that analyze inputs, outputs, and even the AI's reasoning process. 
@@ -134,7 +135,7 @@ print(scan_result)
 # [ScanResult(scanner=<ScannerType.PROMPT_GUARD: 'PROMPT_GUARD'>, is_threat=True, score=0.9
 ```
 
-# Strands Agents Integration
+## Strands Agents Integration
 Strands Agents support hooks for pre/post invocations to the underlying LLM.
 
 There are a few [different hooks](https://github.com/strands-agents/sdk-python/blob/bd15b04930303e8de34f89b2b458be1db16964d3/src/strands/hooks/events.py) available, such as:
@@ -245,7 +246,7 @@ def extract_text_and_role_from_bedrock_message(message: Dict):
         return None, 'user'
 ```
 
-# Development Environment
+## Development Environment
 To run [my examples](https://github.com/akingscote/strands-agents-samples/tree/issue196/third-party-guardrail-examples/02-samples/16-third-party-guardrails), you'll need to install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) for the python virtual environment.
 
 In the three examples i've listed here, I am using AWS Bedrock as the LLM provider.
@@ -270,7 +271,7 @@ model = BedrockModel(
 ```
 
 
-## NVIDIA NeMo Integration
+### NVIDIA NeMo Integration
 🔒 Guard : The guard in this example is a custom check for the word "dummy". If the user calls the chatbot a dummy, the request will be blocked.
 
 ```
@@ -426,7 +427,7 @@ def guardrail_check(self, event: MessageAddedEvent) -> None:
 ![](../images/strands-agents-guardrails/nvidia-nemo-guardrail.png)
 
 
-## Guardrails AI Integration
+### Guardrails AI Integration
 🔒 Guard : The guard in this exmaple is blocking offensive language.
 
 For this example, you just need one terminal.
@@ -532,7 +533,7 @@ class CustomGuardrailHook(HookProvider):
 ![](../images/strands-agents-guardrails/guardrails-ai-demo.png)
 
 
-## LLama Firewall Integration
+### LLama Firewall Integration
 🔒 Guard : The guard in this exmaple is stopping the chatbot providing malicious shell commands to the user.
 
 For this example, you just need one terminal, as Llama Firewall is integrated as a library directly into our custom hook.
@@ -689,7 +690,7 @@ Here you can see the output from an innocent "hey how are you" message:
 And here you can see the affect of our guardrail blocking that potentially malicious command:
 ![](../images/strands-agents-guardrails/llama-blocked.png)
 
-# Summary
+## Summary
 This post has introduced three different guardrail providers and shown examples of integrating each of them with Strands Agents via custom hooks.
 
 It's interesting that there isn't a set standard for guardrails, and they always seem to require work to integrate with your apps/agents.

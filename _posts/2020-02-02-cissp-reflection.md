@@ -23,7 +23,7 @@ more technical than it actually was.
 
 The exam uses this variable learning algorithm to target areas you are weaker at, but it must have been really good because I don’t recall getting many questions about crypto/network/application stuff, which is definitely my stronger areas. The exam is much more abstract and assessor-focused than any of the mock tests led me to believe. For example, it's not enough to just know what the various types of access control are, I never had a question like that. They give you a kinda complicated scenario and ask which one would be best. I don’t recall having questions like that in the mocks. Nothing as simple as "what type of access control uses labels", it would be something more like "company x wants to implement 4 different types of user controls, with so and so having this access, department x having this access" kind of thing. Those types of questions were actually some of the easier ones
 
-# Learning
+## Learning
 
 I attended the bootcamp in July and I didn’t get much out of it (except for the voucher!) It reminded me that I do not learn as well in instructor-based sessions. I tend to learn but just locking myself away and trawling through documentation and handwriting notes at my own pace. That’s what works for me, but others have a lot of success with video and classroom-based lessons. After the bootcamp, I didn’t do much studying at all. It got to around Christmas time and I decided I needed to book the exam otherwise I would never do it. I booked the exam for Jan 28th, thinking it was plenty of time. My exam was at 3pm, in hindsight, I wish I had booked an AM  
 slot. I'm much less active in the afternoons as I normally start work around 6.45. I was also sort of floating around in the morning, not wanting to do last minute study, but not wanting to loose focus; so it was just kind of dead time. It took me 6 months to make it through the student guide that was provided in the bootcamp. The majority of that was completed in December. So I spent December reading the material and then January was more revision even though that’s when I learnt the most. I wish i hadnt read the student guide and had read the study guide instead. I never read the study guide end to end, but it is undoubtedly much more comprehensive. A lot of the material in the mock exams isnt covered in the student guide.  
@@ -40,12 +40,12 @@ Study Guide - **GOOD**
 
 I would highly recommend not bothering at all with the student guide and read the study guide instead. The study guide comes with more than 1300 questions. Although the questions that are in the book at the end of each chapter are also in the online questions
 
-# Revision
+## Revision
 
 Looking online, people spend months and months preparing for the exam. I think I was a little overconfident in my ability, and I would say that I only started properly studying about 2/3 weeks before the exam.  
 I did the mock exams at the end of each chapter in the study guide and the student guide and then revised each wrong answer. If there was an option that I didn’t know what it was, I went away and studied that option. This is a good technique, because if the same option pops up elsewhere, you’ll know what it is and potentially select it or rule it out. In the two weeks leading up to the exam, I spend an hour every weekday morning going through the mock exams online – pausing and going through the answers. And then the last two weekends before the exam, I spent 3 hours each day studying. So in the last 2 weeks, i  must have done around 22 hours. The time before that was just bits and bobs (with the exclusion of reading the student guide).
 
-# Exam Process
+## Exam Process
 
 I booked my exam for 3pm, but me being me I arrived way to early. I got there around 1.45 but they were able to put me straight through, so I did my exam early.  
 I brought some water with me, but you're not allowed to take anything in. This was annoying because it was quite hot in there. You have to leave everything (bar your two forms of ID) in a locker.  

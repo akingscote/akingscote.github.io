@@ -22,12 +22,12 @@ This post will take you through an alternative and up-to-date (and more manual) 
 
 A video demonstration of the result is available [here](https://youtu.be/YB-6GOeR34g).
 
-# Concept
+## Concept
 You can read the linked article and read more about [Bottlerocket](https://aws.amazon.com/bottlerocket/), but at a high level we essentially provision a Bottlerocket EC2 instance, pull the images we want and snapshot the disk. Then, in your Karpenter configuration, specify the snapshot ID. When the cluster is scaled, Karpenter will launch a new node, register and initialize it (~30 seconds), and deploy your containers. As the container images already exist (in the mounted volume), they will start up instantly. It essentially means that in a scaling event the only overhead is the node registration and initialization ⚡
 
 This concept is really useful if you have to pull the same couple of large containers regularly in an auto-scaled EKS cluster. 
 
-# Getting started
+## Getting started
 There is also an [AWS labs page](https://awslabs.github.io/data-on-eks/docs/bestpractices/preload-container-images) on the concept, which links to the [aws-samples bottlerocket-images-cache Github repo](https://github.com/aws-samples/bottlerocket-images-cache/tree/main).
 
 However, that requires the use of `eksctl` and cloudformation, which I find grim.
@@ -190,7 +190,7 @@ Note the outputted snapshot ID, as you'll need to specify that in your Karpenter
 
 You can then run `tofu destroy` to destroy the infrastructure. Your snapshot will remain, as its not part of the terraform. Snapshots cost like `5p` per GB a month, so its a not a big deal leaving it hanging around.
 
-# Karpenter
+## Karpenter
 In your Karpenter configuration, is as simple as specifying the `snapshotId` in your `EC2NodeClass` definition.
 ```
 resource "kubectl_manifest" "ec2_node_class" {
@@ -220,6 +220,6 @@ YAML
 ```
 Notice that the amiFamily is Bottlerocket, which will automatically use the mounted `/dev/xvdb` for local container images.
 
-# Demo
+## Demo
 [Here](https://youtu.be/YB-6GOeR34g) is a video demonstration of me deploying a large container (`splunk/splunk:latest` @ `3.28GB`) , which causes a scaling event, which uses this fancy deployment to remove the image pull time overhead entirely. It means that essentially my container is running ~30 seconds after causing the scaling event.
 The only remaining overhead, is Karpeneter automatically provisioning a new EC2 instance (node), and registering and initialising the node ⚡

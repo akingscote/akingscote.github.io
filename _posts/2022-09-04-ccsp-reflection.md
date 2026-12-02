@@ -22,7 +22,7 @@ I was feeling confident throughout the exam. Perhaps the new changes with the Co
 
 If you account for the revision plus my study this time around (which i will get into), I have invested a lot of time in learning the material. With my cyber degree (3 years plus year in industry), 6+ years experience, plus CISSP plus all my revision, im confident in saying I know about cyber security. That being said, there were questions in the exam which i have never heard of. Not in any of the study material (which you'll see was pretty exhaustive), self study or my career. I found this quite frustrating as i had literally no recollection of the terms used. Obviously i cant go into much detail around it because of the NDA.
 
-# What you need to study to pass
+## What you need to study to pass
 
 Based on my experience, if you do the following, i think that will be enough to see you through the exam.
 
@@ -36,7 +36,7 @@ I think you can get away **without** memorizing all the ISO/NIST standards, but 
 
 As i've said, the test was much more straightforward than my previous attempt and the CISSP. The questions were much closer to the text book practice questions than i expected.
 
-# What i did to study
+## What i did to study
 
 My journey is a little bit weird in that i started studying tail end of 2020 then stopped around Feb 2021. I then resumed this year around June 2022 and passed the exam today September 2022. Looking around online, you'll see that people commit **so much time** into studying, that it actually put me off. If you follow the previous section, i really think that will be enough for you to pass. I don't think you need to be pulling 30-hour revision weeks.
 
