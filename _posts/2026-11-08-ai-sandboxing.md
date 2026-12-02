@@ -173,8 +173,6 @@ If I'm monitoring all this activity, and the vast amount of signals I'd need to 
 
 The easy answer is to stop all outside access, but what if you need outside access. What if youre trying to run an authorized red teaming activity against Salesforce? Mocks and offline copies are the easy answer, but you're never going to have true fidelity unless you run against the real thing. Is the risk of that extra fidelity worth any additional insights and assurances you might gain.
 
-What if I'm running an authorised red-team activity against Salesforce? Mocks are an easy answer, but they won't necessarily give me the fidelity of the real thing. Is the extra fidelity worth the additional risk, and what extra insight am I actually getting?
-
 OpenAI recently (23rd October 2026) talked about their [new approach to model containment](https://openai.com/index/securing-our-frontier-model-training-environment/#:~:text=Our%20new%20approach%20to%20model%20containment,-Our), and how they essentially have "mocked the internet".
 
 #### L5 ~~Credential management~~ Data protection
@@ -608,7 +606,7 @@ The [AISI Inspect sandboxing tool kit](https://www.aisi.gov.uk/blog/the-inspect-
 The toolkit includes three providers:
 • Docker Compose: multi-container evaluation environments using container isolation.
 • Kubernetes: distributed execution, with gVisor enabled by default in the provider and Cilium NetworkPolicies available for fine-grained network control.
-• Proxmox: virtual-machine environments using Proxmox’s QEMU/KVM infrastructure, providing separate guest kernels.
+• Proxmox: virtual-machine environments using Proxmox's QEMU/KVM infrastructure, providing separate guest kernels.
 
 Its accompanying guidance considers three independent dimensions:
 - tooling isolation
@@ -651,7 +649,7 @@ Local sandbox compute and the CLI are free, including commercial use. Cloud comp
 ### Policy Engines
 I've put these into their own section, because they are kind of agnostic tools that could be used in conjunction with some of the above to create an agnostic policy mechanism. 
 
-What I like about standalone policy engines, is the seperation of authorizaiton policies from whatever system is implementing them. 
+What I like about standalone policy engines, is the separation of authorisation policies from whatever system is implementing them. 
 
 #### Kyverno
 [Kyverno](https://kyverno.io/) is an [open-source](https://github.com/kyverno/kyverno), cloud-native policy engine. It is Kubernetes-first, although it also supports policy evaluation outside Kubernetes. Policies are declared using YAML resources, with pattern matching capabilities.
@@ -660,7 +658,7 @@ In Kubernetes, Kyverno operates as an admission controller. So the API server se
 
 For agent sandboxes, this *could* mean rejecting privileged containers, requiring a particular `RuntimeClass`, enforcing security settings and resource limits, or generating namespace `NetworkPolicies`. Policies can block non-compliant admission requests or report violations without blocking, allowing requirements to be introduced gradually, and pipe into a feedback loop for defining new policies. Copilot tells me can also integrate Kyverno with Tetragon and Cilium, so you can have a generic policy engine for a bunch of different use cases, but enforcement would remain by Tetragon and Cilium.
  
-Kyverno also offers CLI-based checks for manifests and other structured configuration, an SDK, and an authorization server for HTTP proxies and Envoy. These provide integration points beyond Kubernetes deployment governance.
+Kyverno also offers CLI-based checks for manifests and other structured configuration, an SDK, and an authorisation server for HTTP proxies and Envoy. These provide integration points beyond Kubernetes deployment governance.
 
 I think it could be really cool to integrate with something like [Crossplane](https://www.crossplane.io/) so all resources everything is defined in the same method, and lives in the same place.
 
@@ -681,21 +679,20 @@ This took waaaaaay longer to write than I expected, so I dont expect to get any 
 
 **What**
 
-1. AKS Dedicated linux nodes on Azure (not shared with other customers)
+1. AKS Dedicated linux nodes on Azure (not shared with other customers). Although dedicated nodes are huge and expensive, so that might be opt in.
 2. Secure boot enabled
-3. eBPF configured, with tetragon and cilium throughout. Security policies managed independently (OPA likely), network policies. TLS inspection, isopcap network capture.
-4. gvisior running on top of eBPF node. It sounds like overkill but I think they can complement each other and provide defense in depth. I'd potentially have to create custom processor for gvisor runtime logs, as falco integration is dead now.
+3. eBPF configured, with tetragon and cilium throughout. Security policies managed independently (OPA likely), network policies. TLS inspection, ~~isopcap network capture~~ cilium powered network capture.
+4. gvisior running on top of eBPF node. It sounds like overkill but I think they can complement each other and provide defense in depth. I'd potentially have to create custom processor for gvisor runtime logs, as falco integration is dead now. I'd be sure to use gvisors snapshot-type functionality regularly to assist with forensics. I'd also learn from what the `tracepod` folks are doing.
 5. Leverage lessons like the secrets being injected from outside the sandbox
-6. Centralised policy management, including IP monitoring
-7. Container fingerprinting inspired by tracepod. build up a SBOM equivelant for monitoring. memory and filesystem snapshots (im not sure how just yet...)
+6. Centralised policy management, including IP monitoring/
+7. Container fingerprinting inspired by tracepod. build up a SBOM equivelant for monitoring. memory and filesystem snapshots via the [gvisor snapshotting](https://gvisor.dev/blog/2026/11/12/checkpoint-restore/).
 8. Sensible preventative controls, comprehensive detection controls, and create a pipeline into a central policy engine and feedback loop.
 9. Forensic investigation capability, memory dump, packet inspection etc...
 
 **Why**
 I'd essentially love to see what works and what doesnt work, and create an essential straight jacket for an AI swarm. 
 I'd hope to learn about any gaps, and iterate recursively on it.
-It would create a scalable, secure, dynamic and fine-tined harness.
+It would create a scalable, secure, dynamic and fine-tuned harness.
 
 ## Abrupt sign off
 Apologies for the abrupt sign off here, it's taken literally days to write this. I'll possibly/maybe/never edit and tidy up this ending in the future 
-
